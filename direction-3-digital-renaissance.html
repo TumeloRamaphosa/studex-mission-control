@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Digital Renaissance — Robusca</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #C9A84C;
+            --gold-glow: rgba(201,168,76,0.4);
+            --parchment: #F5F0EB;
+            --circuit-green: #00FF41;
+            --green-glow: rgba(0,255,65,0.3);
+            --burgundy: #4A0E0E;
+            --dark: #1A0F0A;
+            --dark-surface: rgba(26,15,10,0.85);
+            --dark-glass: rgba(26,15,10,0.65);
+        }
+        body {
+            background: var(--dark);
+            color: var(--parchment);
+            font-family: 'Cormorant Garamond', serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ─── Background: Creation of Adam — FULL FIDELITY ─── */
+        .bg-layer {
+            position: fixed; inset: 0; z-index: 0;
+            background: url('../public/creation-of-adam.jpg') center/cover no-repeat;
+            /* Full fidelity - no dimming */
+        }
+
+        /* ─── Circuit Board Overlay ─── */
+        .circuit-overlay {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none;
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(201,168,76,0.015) 3px, rgba(201,168,76,0.015) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,255,65,0.01) 3px, rgba(0,255,65,0.01) 4px),
+                repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(201,168,76,0.008) 10px, rgba(201,168,76,0.008) 11px);
+            animation: circuitShift 20s linear infinite;
+        }
+        @keyframes circuitShift {
+            0% { background-position: 0 0, 0 0, 0 0; }
+            100% { background-position: 0 100px, 100px 0, 50px 50px; }
+        }
+
+        /* ─── Gold Leaf Texture Overlay ─── */
+        .gold-leaf {
+            position: fixed; inset: 0; z-index: 2; pointer-events: none;
+            background: 
+                radial-gradient(ellipse 30% 30% at 20% 80%, rgba(201,168,76,0.15) 0%, transparent 70%),
+                radial-gradient(ellipse 25% 25% at 80% 20%, rgba(201,168,76,0.1) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 50% 50%, rgba(201,168,76,0.05) 0%, transparent 70%);
+            animation: goldShimmer 8s ease-in-out infinite;
+        }
+        @keyframes goldShimmer {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* ─── Vignette ─── */
+        .vignette {
+            position: fixed; inset: 0; z-index: 3; pointer-events: none;
+            background: radial-gradient(ellipse 60% 40% at 50% 50%, transparent 0%, rgba(26,15,10,0.8) 100%);
+        }
+
+        /* ─── Marble Column Borders ─── */
+        .column-left, .column-right {
+            position: fixed; top: 0; bottom: 0; width: 40px; z-index: 5; pointer-events: none;
+            background: linear-gradient(180deg, rgba(201,168,76,0.1) 0%, rgba(201,168,76,0.2) 50%, rgba(201,168,76,0.1) 100%);
+            border-right: 1px solid rgba(201,168,76,0.3);
+            box-shadow: 2px 0 20px rgba(201,168,76,0.1);
+        }
+        .column-right {
+            border-right: none;
+            border-left: 1px solid rgba(201,168,76,0.3);
+            box-shadow: -2px 0 20px rgba(201,168,76,0.1);
+        }
+
+        /* ─── 3D Canvas Container ─── */
+        #canvas-container {
+            position: fixed; inset: 0; z-index: 4; pointer-events: none;
+        }
+        #canvas-container canvas {
+            pointer-events: auto;
+        }
+
+        /* ─── Main Layout ─── */
+        .main {
+            position: relative; z-index: 10; height: 100vh; display: flex; flex-direction: column;
+            padding: 0 40px;
+        }
+
+        /* ─── Header ─── */
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 24px;
+            border-bottom: 1px solid rgba(201,168,76,0.3);
+            background: var(--dark-glass);
+            backdrop-filter: blur(20px);
+            flex-shrink: 0;
+        }
+        .header-left { display: flex; align-items: center; gap: 14px; }
+        .logo {
+            width: 48px; height: 48px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), #8B6914);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: var(--dark); font-weight: 700;
+            box-shadow: 0 0 25px var(--gold-glow);
+            animation: goldPulse 3s ease-in-out infinite;
+            font-family: 'Cinzel', serif;
+        }
+        .brand {
+            font-family: 'Cinzel', serif; font-size: 18px; color: var(--gold);
+            letter-spacing: 0.2em; text-shadow: 0 0 15px var(--gold-glow);
+        }
+        .subtitle {
+            font-size: 11px; color: rgba(245,240,235,0.5); letter-spacing: 0.1em;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .global-markets-logo {
+            font-family: 'Cinzel', serif; font-size: 15px; color: var(--gold);
+            letter-spacing: 0.15em; text-shadow: 0 0 20px var(--gold-glow);
+            padding: 8px 18px; border: 1px solid rgba(201,168,76,0.4);
+            border-radius: 4px; background: rgba(201,168,76,0.05);
+        }
+
+        /* ─── Tab Bar ─── */
+        .tab-bar {
+            display: flex; gap: 0; padding: 0 24px;
+            background: rgba(26,15,10,0.7);
+            border-bottom: 1px solid rgba(201,168,76,0.3);
+            flex-shrink: 0; overflow-x: auto;
+        }
+        .tab {
+            padding: 12px 20px;
+            font-family: 'Cinzel', serif;
+            font-size: 12px; letter-spacing: 0.12em;
+            color: rgba(245,240,235,0.4);
+            opacity: 0.6; cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s; white-space: nowrap;
+        }
+        .tab:hover { opacity: 0.8; background: rgba(201,168,76,0.05); }
+        .tab.active {
+            opacity: 1; color: var(--gold);
+            border-bottom-color: var(--gold);
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        /* ─── Content Area ─── */
+        .content {
+            flex: 1; overflow-y: auto; padding: 18px 24px;
+        }
+        .tab-content { display: none; animation: fadeIn 0.4s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ─── Glass Panels — Renaissance Style ─── */
+        .panel {
+            background: var(--dark-glass);
+            backdrop-filter: blur(16px);
+            border-radius: 8px; padding: 18px;
+            border: 1px solid rgba(201,168,76,0.25);
+            transition: all 0.3s;
+        }
+        .panel:hover {
+            box-shadow: 0 0 30px rgba(201,168,76,0.15);
+            border-color: rgba(201,168,76,0.5);
+        }
+        .panel-title {
+            font-family: 'Cinzel', serif; font-size: 14px;
+            letter-spacing: 0.15em; margin-bottom: 14px;
+            color: var(--gold);
+            text-shadow: 0 0 10px var(--gold-glow);
+            padding-bottom: 10px; border-bottom: 1px solid rgba(201,168,76,0.2);
+        }
+
+        /* ─── Grid Layouts ─── */
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .stack { display: flex; flex-direction: column; gap: 12px; }
+
+        /* ─── Digital Cherub Agents ─── */
+        .agent-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .pixel-agent {
+            position: relative; cursor: pointer;
+            background: rgba(26,15,10,0.8); border: 1px solid rgba(201,168,76,0.3);
+            border-radius: 8px; padding: 16px; text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+        }
+        .pixel-agent::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .pixel-agent:hover::before { opacity: 1; }
+        .pixel-agent:hover {
+            transform: perspective(600px) rotateY(-6deg) rotateX(3deg) translateZ(15px) scale(1.03);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(201,168,76,0.2);
+            border-color: var(--gold);
+        }
+        .pixel-sprite { width: 64px; height: 80px; margin: 0 auto 10px; }
+        .pixel-sprite canvas { width: 64px; height: 80px; image-rendering: pixelated; image-rendering: crisp-edges; }
+        .agent-name {
+            font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.1em;
+            margin-bottom: 3px;
+        }
+        .agent-role { font-size: 11px; opacity: 0.5; margin-bottom: 8px; font-style: italic; }
+        .agent-status-badge {
+            font-size: 10px; padding: 3px 10px; border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em;
+        }
+        .badge-active { background: rgba(0,255,65,0.15); color: var(--circuit-green); }
+        .badge-thinking { background: rgba(201,168,76,0.15); color: var(--gold); }
+        .badge-idle { background: rgba(245,240,235,0.06); color: rgba(245,240,235,0.3); }
+        .activity-dot {
+            position: absolute; top: 10px; right: 10px;
+            width: 8px; height: 8px; border-radius: 50%;
+        }
+        .activity-dot.active { background: var(--circuit-green); box-shadow: 0 0 10px var(--circuit-green); animation: blink 1.5s infinite; }
+        .activity-dot.thinking { background: var(--gold); box-shadow: 0 0 10px var(--gold); animation: blink 0.8s infinite; }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        /* ─── Agent Detail Modal ─── */
+        .agent-modal {
+            display: none; position: fixed; inset: 0; z-index: 1000;
+            background: rgba(26,15,10,0.95); backdrop-filter: blur(15px);
+        }
+        .agent-modal.open { display: flex; align-items: center; justify-content: center; animation: modalIn 0.3s ease-out; }
+        @keyframes modalIn { from { opacity: 0; } to { opacity: 1; } }
+        .agent-detail {
+            width: 92vw; max-width: 900px; height: 82vh;
+            background: rgba(26,15,10,0.98); border: 1px solid rgba(201,168,76,0.4);
+            border-radius: 12px; display: flex; flex-direction: column;
+            overflow: hidden; box-shadow: 0 0 80px rgba(201,168,76,0.2);
+        }
+        .agent-detail-header {
+            display: flex; align-items: center; gap: 16px;
+            padding: 16px 20px; border-bottom: 1px solid rgba(201,168,76,0.3);
+            background: rgba(26,15,10,0.5);
+        }
+        .agent-detail-info { flex: 1; }
+        .agent-detail-name {
+            font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: 0.12em;
+            color: var(--gold); text-shadow: 0 0 15px var(--gold-glow);
+        }
+        .agent-detail-role { font-size: 12px; opacity: 0.5; font-style: italic; }
+        .agent-detail-close {
+            font-size: 20px; cursor: pointer; padding: 8px; border-radius: 4px;
+            background: rgba(245,240,235,0.05); border: none; color: var(--gold);
+        }
+        .agent-detail-body { flex: 1; display: flex; overflow: hidden; }
+        .agent-detail-left { flex: 1; padding: 16px; overflow-y: auto; border-right: 1px solid rgba(201,168,76,0.3); }
+        .agent-detail-right { width: 340px; display: flex; flex-direction: column; }
+
+        /* ─── Chat Panel ─── */
+        .chat-panel { flex: 1; display: flex; flex-direction: column; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .chat-msg { max-width: 85%; padding: 12px 14px; border-radius: 8px; font-size: 13px; line-height: 1.5; animation: msgIn 0.3s ease-out; }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } }
+        .chat-msg.user { align-self: flex-end; background: rgba(201,168,76,0.2); color: var(--gold); border-bottom-right-radius: 3px; }
+        .chat-msg.agent { align-self: flex-start; background: rgba(245,240,235,0.05); border: 1px solid rgba(201,168,76,0.2); border-bottom-left-radius: 3px; }
+        .chat-msg .sender { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.1em; opacity: 0.5; margin-bottom: 4px; }
+        .chat-input-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid rgba(201,168,76,0.3); background: rgba(26,15,10,0.3); }
+        .chat-input {
+            flex: 1; background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.3);
+            border-radius: 6px; padding: 10px 14px; color: var(--parchment);
+            font-family: 'JetBrains Mono', monospace; font-size: 13px; outline: none;
+        }
+        .chat-input:focus { border-color: var(--gold); box-shadow: 0 0 15px rgba(201,168,76,0.2); }
+        .chat-send {
+            background: rgba(201,168,76,0.2); color: var(--gold); border: 1px solid var(--gold);
+            border-radius: 6px; padding: 10px 18px; cursor: pointer;
+            font-family: 'Cinzel', serif; letter-spacing: 0.1em; font-size: 12px;
+        }
+        .chat-send:hover { background: rgba(201,168,76,0.3); }
+
+        /* ─── Kanban Board — Renaissance Style ─── */
+        .kanban { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; }
+        .kanban-column {
+            min-width: 280px; max-width: 320px; flex-shrink: 0;
+            background: rgba(26,15,10,0.7); border: 1px solid rgba(201,168,76,0.3);
+            border-radius: 8px; padding: 14px;
+        }
+        .kanban-col-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(201,168,76,0.2);
+        }
+        .kanban-col-title { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.12em; }
+        .kanban-col-count { font-size: 11px; padding: 3px 8px; border-radius: 10px; background: rgba(201,168,76,0.1); color: var(--gold); }
+        .kanban-card {
+            background: rgba(201,168,76,0.03); border: 1px solid rgba(201,168,76,0.15);
+            border-radius: 6px; padding: 12px; margin-bottom: 10px;
+            cursor: grab; transition: all 0.2s;
+        }
+        .kanban-card:hover { border-color: var(--gold); background: rgba(201,168,76,0.08); transform: translateY(-2px); }
+        .kanban-card-title { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.06em; margin-bottom: 5px; color: var(--gold); }
+        .kanban-card-desc { font-size: 11px; opacity: 0.5; line-height: 1.4; margin-bottom: 8px; font-style: italic; }
+        .kanban-card-meta { display: flex; justify-content: space-between; align-items: center; }
+        .kanban-card-agent { font-size: 10px; padding: 3px 8px; border-radius: 8px; background: rgba(201,168,76,0.1); color: var(--gold); font-family: 'JetBrains Mono', monospace; }
+        .kanban-card-priority { width: 8px; height: 8px; border-radius: 50%; }
+        .priority-high { background: #EF4444; }
+        .priority-med { background: var(--gold); }
+        .priority-low { background: var(--circuit-green); }
+
+        /* ─── Swarm Visualization ─── */
+        .swarm-container {
+            position: relative; width: 100%; height: 380px;
+            background: rgba(26,15,10,0.5); border-radius: 8px;
+            border: 1px solid rgba(201,168,76,0.3); overflow: hidden;
+        }
+        .swarm-node { position: absolute; text-align: center; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; }
+        .swarm-node:hover { transform: scale(1.25); z-index: 10; }
+        .swarm-dot {
+            width: 40px; height: 40px; border-radius: 50%;
+            margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;
+            font-size: 16px; border: 2px solid var(--gold);
+            box-shadow: 0 0 20px rgba(201,168,76,0.3);
+        }
+        .swarm-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.08em; color: var(--gold); }
+        .swarm-line {
+            position: absolute; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        /* ─── VM Cards ─── */
+        .vm-card {
+            background: var(--dark-glass); border-radius: 8px;
+            border: 1px solid rgba(201,168,76,0.3); padding: 16px;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .vm-card:hover { border-color: var(--gold); box-shadow: 0 0 30px rgba(201,168,76,0.2); transform: translateY(-3px); }
+        .vm-name { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold); letter-spacing: 0.1em; }
+        .vm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+        .vm-dot.online { background: var(--circuit-green); box-shadow: 0 0 10px var(--circuit-green); }
+
+        /* ─── Cron Table ─── */
+        .cron-table { width: 100%; border-collapse: collapse; }
+        .cron-table th {
+            font-family: 'Cinzel', serif; font-size: 11px;
+            letter-spacing: 0.1em; color: var(--gold); text-align: left;
+            padding: 10px 12px; border-bottom: 1px solid rgba(201,168,76,0.3);
+        }
+        .cron-table td {
+            font-size: 12px; padding: 10px 12px;
+            border-bottom: 1px solid rgba(201,168,76,0.1);
+        }
+
+        /* ─── Floating Robusca — Digital Cherub ─── */
+        .robusca-float {
+            position: fixed; bottom: 55px; right: 28px; z-index: 100;
+            text-align: center; animation: float 4s ease-in-out infinite;
+        }
+        .robusca-orb {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: radial-gradient(circle, var(--gold) 0%, #8B6914 100%);
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 40px var(--gold-glow), 0 0 80px rgba(201,168,76,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; color: var(--dark); font-weight: 700;
+            font-family: 'Cinzel', serif;
+        }
+        .robusca-label {
+            font-family: 'Cinzel', serif; font-size: 10px;
+            color: var(--gold); letter-spacing: 0.2em; margin-top: 6px;
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        /* ─── Tech Specs Panel ─── */
+        .tech-line { font-size: 12px; line-height: 1.9; color: rgba(245,240,235,0.6); }
+        .tech-line .label { color: var(--gold); font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.08em; }
+        .tech-line .value { color: rgba(245,240,235,0.5); }
+        .tech-line .ok { color: var(--circuit-green); }
+        .tech-line .err { color: #EF4444; }
+
+        /* ─── Pipeline Flow ─── */
+        .pipeline-flow {
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            padding: 12px; border-radius: 6px; background: rgba(201,168,76,0.03);
+            border: 1px solid rgba(201,168,76,0.2); margin-bottom: 12px;
+        }
+        .pipeline-node {
+            padding: 8px 12px; border-radius: 4px;
+            font-family: 'Cinzel', serif; font-size: 11px;
+            letter-spacing: 0.06em; border: 1px solid rgba(201,168,76,0.3);
+            background: rgba(201,168,76,0.05); color: var(--parchment);
+        }
+        .pipeline-arrow { color: var(--gold); font-size: 14px; }
+
+        /* ─── Mobile Responsive ─── */
+        @media (max-width: 768px) {
+            .main { padding: 0 16px; }
+            .column-left, .column-right { display: none; }
+            .grid-3 { grid-template-columns: 1fr; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .agent-grid { grid-template-columns: repeat(2, 1fr); }
+            .agent-detail { width: 98vw; height: 95vh; }
+            .agent-detail-right { width: 100%; }
+            .agent-detail-body { flex-direction: column; }
+            .agent-detail-left { border-right: none; border-bottom: 1px solid rgba(201,168,76,0.3); max-height: 200px; }
+            .kanban { flex-direction: column; }
+            .kanban-column { min-width: 100%; max-width: 100%; }
+            .header { padding: 10px 14px; }
+            .brand { font-size: 14px; }
+            .global-markets-logo { font-size: 12px; padding: 6px 12px; }
+            .content { padding: 12px 14px; }
+            .tab { padding: 8px 12px; font-size: 10px; }
+            .robusca-float { bottom: 35px; right: 18px; }
+            .robusca-orb { width: 52px; height: 52px; font-size: 22px; }
+        }
+
+        /* ─── Animations ─── */
+        @keyframes goldPulse { 0%,100% { box-shadow: 0 0 25px var(--gold-glow); } 50% { box-shadow: 0 0 50px var(--gold-glow); } }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        /* ─── Scrollbar ─── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 3px; }
+
+        /* ─── 3D Workstation Elements ─── */
+        .workstation-3d {
+            position: absolute;
+            width: 120px; height: 80px;
+            background: rgba(26,15,10,0.8);
+            border: 1px solid rgba(201,168,76,0.3);
+            border-radius: 4px;
+            transform: perspective(400px) rotateX(10deg) rotateY(-5deg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(201,168,76,0.1);
+        }
+        .workstation-3d::after {
+            content: '';
+            position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px;
+            border: 1px solid rgba(0,255,65,0.2);
+            background: rgba(0,255,65,0.03);
+        }
+
+        /* ─── Neon Frame ─── */
+        .neon-frame {
+            position: absolute;
+            border: 2px solid var(--circuit-green);
+            box-shadow: 0 0 10px var(--green-glow), inset 0 0 10px var(--green-glow);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-layer"></div>
+    <div class="circuit-overlay"></div>
+    <div class="gold-leaf"></div>
+    <div class="vignette"></div>
+    <div class="column-left"></div>
+    <div class="column-right"></div>
+
+    <div id="canvas-container"></div>
+
+    <div class="main">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">R</div>
+                <div>
+                    <div class="brand">DIGITAL RENAISSANCE</div>
+                    <div class="subtitle">ROBUSCA v2.0 · <span id="date"></span> · SYSTEM ONLINE</div>
+                </div>
+            </div>
+            <div class="global-markets-logo">✦ GLOBAL MARKETS</div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab active" onclick="switchTab('agents')">◇ AGENTS</div>
+            <div class="tab" onclick="switchTab('swarm')">✦ SWARM</div>
+            <div class="tab" onclick="switchTab('kanban')">⚔ TASKS</div>
+            <div class="tab" onclick="switchTab('vms')">⬡ VM FLEET</div>
+            <div class="tab" onclick="switchTab('content')">◎ CONTENT</div>
+            <div class="tab" onclick="switchTab('cron')">⬢ CRON</div>
+        </div>
+
+        <div class="content">
+            <!-- ═══ AGENTS ═══ -->
+            <div id="tab-agents" class="tab-content active">
+                <div class="agent-grid" id="agentGrid"></div>
+            </div>
+
+            <!-- ═══ SWARM ═══ -->
+            <div id="tab-swarm" class="tab-content">
+                <div class="panel">
+                    <div class="panel-title">✦ AGENT SWARM — LIVE ORCHESTRATION</div>
+                    <div class="swarm-container" id="swarmContainer"></div>
+                </div>
+                <div class="grid-3" style="margin-top:16px">
+                    <div class="panel">
+                        <div class="panel-title">◎ SWARM STATUS</div>
+                        <div class="tech-line"><span class="label">ACTIVE:</span> <span class="ok">8 agents</span></div>
+                        <div class="tech-line"><span class="label">TASKS:</span> <span class="value">14 in progress</span></div>
+                        <div class="tech-line"><span class="label">QUEUE:</span> <span class="value">6 pending</span></div>
+                        <div class="tech-line"><span class="label">AVG LATENCY:</span> <span class="ok">1.8s</span></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-title">⚔ COMMS</div>
+                        <div class="tech-line"><span class="label">MSGS:</span> <span class="value">412 inter-agent</span></div>
+                        <div class="tech-line"><span class="label">HANDOFFS:</span> <span class="value">34</span></div>
+                        <div class="tech-line"><span class="label">CONSENSUS:</span> <span class="value">18 rounds</span></div>
+                        <div class="tech-line"><span class="label">CONFLICTS:</span> <span class="ok">0</span></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-title">⬢ PERFORMANCE</div>
+                        <div class="tech-line"><span class="label">SUCCESS:</span> <span class="ok">98.7%</span></div>
+                        <div class="tech-line"><span class="label">COMPLETED:</span> <span class="value">1,892 tasks</span></div>
+                        <div class="tech-line"><span class="label">TOKENS:</span> <span class="value">3,800/task</span></div>
+                        <div class="tech-line"><span class="label">COST:</span> <span class="value">$8.20/day</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ KANBAN ═══ -->
+            <div id="tab-kanban" class="tab-content">
+                <div class="kanban" id="kanbanBoard"></div>
+            </div>
+
+            <!-- ═══ VM FLEET ═══ -->
+            <div id="tab-vms" class="tab-content">
+                <div class="grid-3">
+                    <div class="vm-card">
+                        <div class="vm-name">⬡ ORGO — STUDEx MEAT</div>
+                        <div style="font-size:12px;margin-top:8px"><span class="vm-dot online"></span><span style="color:var(--circuit-green)">RUNNING</span></div>
+                        <div class="tech-line" style="margin-top:8px"><span class="label">URL:</span> <span class="value">orgo.ai/desktops/b454450e</span></div>
+                        <div class="tech-line"><span class="label">VNC:</span> <span class="ok">f949611f...6PCUA</span></div>
+                        <div class="tech-line"><span class="label">RES:</span> <span class="value">1280x720</span></div>
+                        <div class="tech-line"><span class="label">HEARTBEAT:</span> <span class="err">9d ago</span></div>
+                    </div>
+                    <div class="vm-card">
+                        <div class="vm-name">◇ HERMES AGENT</div>
+                        <div style="font-size:12px;margin-top:8px"><span class="vm-dot online"></span><span style="color:var(--circuit-green)">RUNNING</span></div>
+                        <div class="tech-line" style="margin-top:8px"><span class="label">VERSION:</span> <span class="ok">v0.17.0</span></div>
+                        <div class="tech-line"><span class="label">STATUS:</span> <span class="ok">Active</span></div>
+                        <div class="tech-line"><span class="label">SLACK:</span> <span class="ok">Connected</span></div>
+                        <div class="tech-line"><span class="label">WHATSAPP:</span> <span class="ok">Connected</span></div>
+                    </div>
+                    <div class="vm-card">
+                        <div class="vm-name">◆ MAC MINI M4 PRO</div>
+                        <div style="font-size:12px;margin-top:8px"><span class="vm-dot online"></span><span style="color:var(--circuit-green)">ALWAYS ON</span></div>
+                        <div class="tech-line" style="margin-top:8px"><span class="label">CPU:</span> <span class="value">Apple M4 Pro</span></div>
+                        <div class="tech-line"><span class="label">RAM:</span> <span class="value">48GB</span></div>
+                        <div class="tech-line"><span class="label">LOCAL:</span> <span class="ok">Dograh, Ollama, Higgsfield</span></div>
+                    </div>
+                </div>
+                <div class="panel" style="margin-top:16px">
+                    <div class="panel-title">◎ ALL ORGO VMs</div>
+                    <div class="grid-3">
+                        <div class="tech-line"><span class="label">1.</span> <span class="value">ART Engineering - SGM</span></div>
+                        <div class="tech-line"><span class="label">2.</span> <span class="ok">StudEx Meat - Auto Meat</span></div>
+                        <div class="tech-line"><span class="label">3.</span> <span class="value">Mozambique - SGM</span></div>
+                        <div class="tech-line"><span class="label">4.</span> <span class="ok">Hermes Agent</span></div>
+                        <div class="tech-line"><span class="label">5.</span> <span class="value">Pharmasyntez + SGM</span></div>
+                        <div class="tech-line"><span class="label">6.</span> <span class="value">D@RK F@C#0RY</span></div>
+                        <div class="tech-line"><span class="label">7.</span> <span class="value">Afrika Buiz - SGM</span></div>
+                        <div class="tech-line"><span class="label">8.</span> <span class="value">StudEx Global Markets</span></div>
+                        <div class="tech-line"><span class="label">9.</span> <span class="value">LAISA Medical</span></div>
+                        <div class="tech-line"><span class="label">10.</span> <span class="value">SGM - Afrika Buiz</span></div>
+                    </div>
+                </div>
+                <div class="panel" style="margin-top:16px">
+                    <div class="panel-title">⚙ POLSIA — VM ORCHESTRATOR</div>
+                    <div class="pipeline-flow">
+                        <div class="pipeline-node">YOUR MACBOOK</div>
+                        <div class="pipeline-arrow">→ SSH →</div>
+                        <div class="pipeline-node">ORGO.AI VM</div>
+                        <div class="pipeline-arrow">→ INSIDE →</div>
+                        <div class="pipeline-node" style="border-color:var(--gold);color:var(--gold)">POLSIA AGENT</div>
+                        <div class="pipeline-arrow">→ COORDINATES →</div>
+                        <div class="pipeline-node">6 BUSINESSES</div>
+                    </div>
+                    <div class="tech-line"><span class="label">POLSIA:</span> <span class="value">Chief Operations AI — runs as background process on Orgo VM</span></div>
+                    <div class="tech-line"><span class="label">ROLE:</span> <span class="value">Coordinates all 6 businesses from inside the VM</span></div>
+                    <div class="tech-line"><span class="label">STATUS:</span> <span class="ok">Ready to deploy</span></div>
+                </div>
+            </div>
+
+            <!-- ═══ CONTENT PIPELINE ═══ -->
+            <div id="tab-content" class="tab-content">
+                <div class="panel">
+                    <div class="panel-title">◎ CONTENT AUTOMATION PIPELINE</div>
+                    <div class="pipeline-flow">
+                        <div class="pipeline-node">HIGHSFIELD AI</div>
+                        <div class="pipeline-arrow">→</div>
+                        <div class="pipeline-node">FREEPIK</div>
+                        <div class="pipeline-arrow">→</div>
+                        <div class="pipeline-node">CONTENT EDITOR</div>
+                        <div class="pipeline-arrow">→</div>
+                        <div class="pipeline-node" style="border-color:var(--gold);color:var(--gold)">FB/IG POSTING</div>
+                        <div class="pipeline-arrow">→</div>
+                        <div class="pipeline-node">GOOGLE ADS</div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="panel">
+                        <div class="panel-title">⬡ FACEBOOK / INSTAGRAM</div>
+                        <div class="tech-line"><span class="label">TOKEN:</span> <span class="ok">Saved (293 chars)</span></div>
+                        <div class="tech-line"><span class="label">STATUS:</span> <span class="value">Awaiting page confirmation</span></div>
+                        <div class="tech-line"><span class="label">AUTO-POST:</span> <span class="value">Ready to wire</span></div>
+                        <div class="tech-line"><span class="label">MESSENGER:</span> <span class="value">Auto-response ready</span></div>
+                        <div class="tech-line"><span class="label">ADS:</span> <span class="value">If ads_management permission</span></div>
+                        <div class="tech-line"><span class="label">INSIGHTS:</span> <span class="value">Reach, engagement, followers</span></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-title">◆ CONTENT TOOLS</div>
+                        <div class="tech-line"><span class="label">HIGHSFIELD:</span> <span class="ok">v0.2.1, 1000 credits</span></div>
+                        <div class="tech-line"><span class="label">FREEPIK:</span> <span class="ok">API key configured</span></div>
+                        <div class="tech-line"><span class="label">IMAGE GEN:</span> <span class="value">Product photos, social posts</span></div>
+                        <div class="tech-line"><span class="label">VIDEO GEN:</span> <span class="value">Product demos, reels</span></div>
+                        <div class="tech-line"><span class="label">DATA-DRIVEN:</span> <span class="value">Analytics → content decisions</span></div>
+                    </div>
+                </div>
+                <div class="panel" style="margin-top:16px">
+                    <div class="panel-title">⚙ GOOGLE ADS INTEGRATION</div>
+                    <div class="tech-line"><span class="label">STATUS:</span> <span class="err">Not connected yet</span></div>
+                    <div class="tech-line"><span class="label">STEPS:</span></div>
+                    <div class="tech-line" style="padding-left:24px">1. Create Google Ads account at ads.google.com</div>
+                    <div class="tech-line" style="padding-left:24px">2. Generate API credentials (OAuth2)</div>
+                    <div class="tech-line" style="padding-left:24px">3. Wire to CashClaw for automated campaign management</div>
+                    <div class="tech-line" style="padding-left:24px">4. Connect to content pipeline for auto-posting ads</div>
+                    <div class="tech-line"><span class="label">WINDSOR.AI:</span> <span class="ok">325+ connectors available</span></div>
+                </div>
+            </div>
+
+            <!-- ═══ CRON ═══ -->
+            <div id="tab-cron" class="tab-content">
+                <div class="panel">
+                    <div class="panel-title">⬢ CRON JOB SCHEDULE</div>
+                    <div id="cronTable"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="robusca-float">
+        <div class="robusca-orb">R</div>
+        <div class="robusca-label">ROBUSCA</div>
+    </div>
+
+    <!-- Agent Modal -->
+    <div class="agent-modal" id="agentModal" onclick="if(event.target===this)closeAgentModal()">
+        <div class="agent-detail">
+            <div class="agent-detail-header">
+                <div id="modalSprite"></div>
+                <div class="agent-detail-info">
+                    <div class="agent-detail-name" id="modalName">AGENT</div>
+                    <div class="agent-detail-role" id="modalRole">Role</div>
+                </div>
+                <div class="agent-detail-close" onclick="closeAgentModal()">✕</div>
+            </div>
+            <div class="agent-detail-body">
+                <div class="agent-detail-left">
+                    <div style="margin-bottom:16px">
+                        <div style="font-family:'Cinzel';font-size:13px;letter-spacing:0.1em;color:var(--gold);margin-bottom:8px">CAPABILITIES</div>
+                        <div id="modalCapabilities" class="tech-line"></div>
+                    </div>
+                    <div>
+                        <div style="font-family:'Cinzel';font-size:13px;letter-spacing:0.1em;color:var(--gold);margin-bottom:8px">ACTIVITY LOG</div>
+                        <div id="modalActivity" class="tech-line"></div>
+                    </div>
+                </div>
+                <div class="agent-detail-right">
+                    <div class="chat-panel">
+                        <div style="padding:12px 16px;border-bottom:1px solid rgba(201,168,76,0.3);font-family:'Cinzel';font-size:12px;letter-spacing:0.1em;color:var(--gold)">
+                            ◎ CHAT // <span id="modalChatName">AGENT</span>
+                        </div>
+                        <div class="chat-messages" id="chatMessages"></div>
+                        <div class="chat-input-row">
+                            <input class="chat-input" id="chatInput" placeholder="> message..." onkeypress="if(event.key==='Enter')sendChat()">
+                            <button class="chat-send" onclick="sendChat()">SEND</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- React + React Three Fiber from CDN -->
+    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/@react-three/fiber@8.15.12/dist/index.cjs.js" crossorigin></script>
+
+    <script>
+    // ═══════════════════════════════════════════
+    // AGENTS DATA
+    // ═══════════════════════════════════════════
+    const agents = [
+        { id:'robusca', name:'ROBUSCA', role:'Chief of Staff', color:'#C9A84C', status:'active', icon:'◆',
+          capabilities:['Obsidian Second Brain','Reload MCP Tools','Claude Code Integration','Daily Routine Engine','Higgsfield AI Content','Freepik Asset Generation','Dograh Voice Routing','Cron Job Orchestration'],
+          activity:['08:00 — Generated morning brief','08:05 — Updated Obsidian vault','09:12 — Dispatched naledi standup','10:30 — Coordinated agent sync','11:00 — Rendered dashboard video'] },
+        { id:'polsia', name:'POLSIA', role:'VM Orchestrator', color:'#C9A84C', status:'active', icon:'⬡',
+          capabilities:['Orgo VM Management','6 Business Coordination','Background Process Control','Resource Allocation','Cross-VM Communication','Deployment Automation','Health Monitoring','Failover Handling'],
+          activity:['07:00 — VM health check all 10 machines','08:30 — Deployed StudEx Meat updates','09:15 — Monitored Dograh containers','10:00 — Coordinated Polisia↔Robusca sync','11:30 — Resource optimization pass'] },
+        { id:'anastacia', name:'ANASTACIA', role:'Chief Operations', color:'#E5E7EB', status:'active', icon:'◇',
+          capabilities:['Inventory Management','Order Fulfillment','Logistics Coordination','Supplier Relations','Quality Control'],
+          activity:['06:00 — Checked inventory levels','07:30 — Processed 12 orders','09:00 — Updated supplier database','10:15 — Flagged 7 low-stock items'] },
+        { id:'adam', name:'ADAM SMASHER', role:'Deals & Partnerships', color:'#EF4444', status:'thinking', icon:'⚔',
+          capabilities:['Partnership Outreach','Contract Negotiation','Deal Pipeline','Market Research','Revenue Projections'],
+          activity:['08:30 — Sent 5 partnership emails','09:45 — Analyzed competitor pricing','10:20 — Drafted pharma proposal','11:00 — Updated deal pipeline'] },
+        { id:'charlie', name:'CHARLIE', role:'Voice Sales Agent', color:'#2DD4BF', status:'active', icon:'◎',
+          capabilities:['Dograh Voice Calls','Twilio Telephony','Outbound Sales','Board Reporting','Script Generation'],
+          activity:['09:00 — Completed 3 outbound calls','10:00 — Generated sales script','10:45 — Updated CRM entries','11:15 — Scheduled follow-ups'] },
+        { id:'naledi', name:'NALEDI', role:'WhatsApp Strategy', color:'#A855F7', status:'active', icon:'✦',
+          capabilities:['WhatsApp Business API','Customer Communication','Broadcast Campaigns','Auto-Response System','Message Analytics'],
+          activity:['07:00 — Sent daily broadcast','08:30 — Responded to 15 customers','09:45 — Updated message templates','10:30 — Analyzed response rates'] },
+        { id:'cashclaw', name:'CASHCLAW', role:'Revenue Orchestrator', color:'#F97316', status:'idle', icon:'⚗',
+          capabilities:['Invoice Generation','Payment Recovery','Revenue Analytics','Client Communication','Subscription Management'],
+          activity:['06:00 — Generated daily invoices','08:00 — Sent payment reminders','10:00 — Analyzed revenue metrics'] },
+        { id:'perplexity', name:'PERPLEXITY', role:'External Orchestrator', color:'#3B82F6', status:'active', icon:'⬢',
+          capabilities:['Web Research','Data Synthesis','Market Intelligence','Trend Analysis','Report Generation'],
+          activity:['08:00 — Researched pharma market','09:30 — Synthesized competitor data','10:45 — Generated market report','11:15 — Updated trend dashboard'] }
+    ];
+
+    const kanbanData = {
+        backlog: [
+            { title:'Deploy CashClaw SaaS', desc:'Full deployment with billing', agent:'CASHCLAW', priority:'high' },
+            { title:'Train Soul ID for Robusca', desc:'Higgsfield personalized model', agent:'ROBUSCA', priority:'med' },
+            { title:'Setup Discord Bot', desc:'Create and configure bot token', agent:'ROBUSCA', priority:'low' },
+        ],
+        todo: [
+            { title:'Fix FB Token', desc:'Reconnect Instagram/Facebook OAuth', agent:'ANASTACIA', priority:'high' },
+            { title:'Google Ads Setup', desc:'Launch first campaign for StudEx Meat', agent:'ADAM SMASHER', priority:'high' },
+            { title:'Wire POLSIA to Orgo', desc:'Deploy orchestrator on VM', agent:'POLSIA', priority:'high' },
+        ],
+        inProgress: [
+            { title:'Content Pipeline', desc:'Higgsfield→Freepik→FB/IG auto-post', agent:'ROBUSCA', priority:'high' },
+            { title:'Dograh Voice Pipeline', desc:'Wire Charlie to Twilio + WhatsApp', agent:'CHARLIE', priority:'med' },
+            { title:'Mobile App (Offline)', desc:'React Native + Ollama local models', agent:'POLSIA', priority:'med' },
+        ],
+        done: [
+            { title:'Obsidian Second Brain', desc:'50+ files indexed and connected', agent:'ROBUSCA', priority:'low' },
+            { title:'Dograh Deployment', desc:'4 containers running on Mac', agent:'CHARLIE', priority:'low' },
+            { title:'Agent Roster Defined', desc:'8 agents with clear roles', agent:'ROBUSCA', priority:'low' },
+        ]
+    };
+
+    const cronJobs = [
+        { name:'nexus-morning-report', schedule:'0 8 * * *', status:'ok', delivery:'WhatsApp' },
+        { name:'nexus-evening-report', schedule:'0 18 * * *', status:'ok', delivery:'WhatsApp' },
+        { name:'nexus-daily-summary', schedule:'0 19 * * *', status:'error', delivery:'Local' },
+        { name:'naledi-standup-10_30am', schedule:'30 10 * * *', status:'error', delivery:'Local' },
+        { name:'studex-daily-report', schedule:'0 7 * * *', status:'error', delivery:'WhatsApp' },
+        { name:'studex-72pre-meeting-report', schedule:'0 7 * * *', status:'error', delivery:'WhatsApp' },
+        { name:'studex-6pm-progress-report', schedule:'0 18 * * *', status:'error', delivery:'Local' },
+        { name:'studex-midnight-operations', schedule:'0 0 * * *', status:'error', delivery:'WhatsApp' },
+        { name:'Studex Wiki Lint', schedule:'0 6 * * *', status:'error', delivery:'Local' },
+        { name:'Studex Wiki Ingest', schedule:'0 18 * * *', status:'error', delivery:'Local' },
+        { name:'Obsidian Memory Refresh', schedule:'0 */12 * * *', status:'error', delivery:'Local' },
+    ];
+
+    // ═══════════════════════════════════════════
+    // PIXEL ART GENERATOR — Digital Cherubs
+    // ═══════════════════════════════════════════
+    function drawPixelCharacter(canvas, color, variant) {
+        const ctx = canvas.getContext('2d');
+        canvas.width = 16; canvas.height = 20;
+        const skin = '#F5D5C0', eye = '#0A0A0A';
+        const hair = darken(color, 40);
+
+        // Head
+        ctx.fillStyle = hair; ctx.fillRect(5, 0, 6, 3);
+        ctx.fillStyle = skin; ctx.fillRect(5, 3, 6, 5);
+        ctx.fillStyle = eye; ctx.fillRect(6, 4, 1, 1); ctx.fillRect(9, 4, 1, 1);
+        // Body
+        ctx.fillStyle = color; ctx.fillRect(4, 8, 8, 7);
+        ctx.fillRect(2, 8, 2, 5); ctx.fillRect(12, 8, 2, 5);
+        // Legs
+        ctx.fillStyle = darken(color, 25); ctx.fillRect(5, 15, 2, 4); ctx.fillRect(9, 15, 2, 4);
+
+        if (variant === 'crown') { ctx.fillStyle = '#FFD700'; ctx.fillRect(5, 0, 1, 1); ctx.fillRect(7, 0, 1, 1); ctx.fillRect(9, 0, 1, 1); }
+        else if (variant === 'glasses') { ctx.fillStyle = '#333'; ctx.fillRect(5, 4, 2, 2); ctx.fillRect(9, 4, 2, 2); }
+        else if (variant === 'headset') { ctx.fillStyle = '#555'; ctx.fillRect(3, 2, 2, 4); ctx.fillRect(11, 2, 2, 4); }
+        else if (variant === 'shield') { ctx.fillStyle = '#C9A84C'; ctx.fillRect(6, 9, 4, 3); }
+        else if (variant === 'mic') { ctx.fillStyle = '#888'; ctx.fillRect(13, 6, 2, 4); }
+        else if (variant === 'chart') { ctx.fillStyle = '#4ADE80'; ctx.fillRect(2, 10, 1, 3); ctx.fillRect(0, 12, 1, 2); }
+        else if (variant === 'server') { ctx.fillStyle = '#666'; ctx.fillRect(4, 9, 8, 4); ctx.fillStyle = '#00FF41'; ctx.fillRect(5, 10, 1, 1); ctx.fillRect(7, 10, 1, 1); }
+        else if (variant === 'wings') {
+            // Digital wings
+            ctx.fillStyle = 'rgba(201,168,76,0.7)';
+            ctx.fillRect(0, 7, 2, 4);
+            ctx.fillRect(14, 7, 2, 4);
+            ctx.fillStyle = 'rgba(201,168,76,0.5)';
+            ctx.fillRect(0, 8, 1, 2);
+            ctx.fillRect(15, 8, 1, 2);
+        }
+    }
+
+    function darken(hex, amt) {
+        const r = Math.max(0, parseInt(hex.slice(1,3), 16) - amt);
+        const g = Math.max(0, parseInt(hex.slice(3,5), 16) - amt);
+        const b = Math.max(0, parseInt(hex.slice(5,7), 16) - amt);
+        return `rgb(${r},${g},${b})`;
+    }
+
+    const variants = ['crown','server','glasses','shield','mic','headset','chart','wings'];
+    const grid = document.getElementById('agentGrid');
+
+    agents.forEach((a, i) => {
+        const div = document.createElement('div');
+        div.className = 'pixel-agent';
+        div.onclick = () => openAgentModal(a);
+        div.innerHTML = `
+            <div class="activity-dot ${a.status}"></div>
+            <div class="pixel-sprite"><canvas id="sprite-${a.id}"></canvas></div>
+            <div class="agent-name" style="color:${a.color}">${a.name}</div>
+            <div class="agent-role">${a.role}</div>
+            <div class="agent-status-badge badge-${a.status}">${a.status.toUpperCase()}</div>
+        `;
+        grid.appendChild(div);
+        setTimeout(() => {
+            const c = document.getElementById(`sprite-${a.id}`);
+            if (c) drawPixelCharacter(c, a.color, variants[i]);
+        }, 50);
+    });
+
+    // ═══════════════════════════════════════════
+    // SWARM
+    // ═══════════════════════════════════════════
+    function renderSwarm() {
+        const el = document.getElementById('swarmContainer');
+        if (!el) return;
+        const w = el.offsetWidth, h = el.offsetHeight;
+        const cx = w/2, cy = h/2, r = Math.min(w,h)*0.35;
+        el.innerHTML = '';
+        agents.forEach((a, i) => {
+            const angle = (i / agents.length) * Math.PI * 2 - Math.PI/2;
+            const x = cx + Math.cos(angle)*r, y = cy + Math.sin(angle)*r;
+            const line = document.createElement('div');
+            line.className = 'swarm-line';
+            const dx = x-cx, dy = y-cy, len = Math.sqrt(dx*dx+dy*dy);
+            line.style.cssText = `left:${cx}px;top:${cy}px;width:${len}px;transform:rotate(${Math.atan2(dy,dx)*180/Math.PI}deg);`;
+            el.appendChild(line);
+        });
+        const hub = document.createElement('div');
+        hub.style.cssText = `position:absolute;left:${cx-24}px;top:${cy-24}px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8B6914);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--dark);font-weight:700;font-family:'Cinzel',sans-serif;box-shadow:0 0 40px rgba(201,168,76,0.4);z-index:5;`;
+        hub.textContent = '◆';
+        el.appendChild(hub);
+        agents.forEach((a, i) => {
+            const angle = (i / agents.length) * Math.PI * 2 - Math.PI/2;
+            const x = cx + Math.cos(angle)*r, y = cy + Math.sin(angle)*r;
+            const node = document.createElement('div');
+            node.className = 'swarm-node';
+            node.style.cssText = `left:${x-30}px;top:${y-30}px;width:60px;`;
+            node.innerHTML = `<div class="swarm-dot" style="background:${a.color}">${a.icon}</div><div class="swarm-label">${a.name}</div>`;
+            node.onclick = () => openAgentModal(a);
+            el.appendChild(node);
+        });
+    }
+
+    // ═══════════════════════════════════════════
+    // KANBAN
+    // ═══════════════════════════════════════════
+    function renderKanban() {
+        const board = document.getElementById('kanbanBoard');
+        const cols = [
+            { key:'backlog', title:'BACKLOG', color:'var(--parchment)' },
+            { key:'todo', title:'TODO', color:'var(--gold)' },
+            { key:'inProgress', title:'IN PROGRESS', color:'var(--circuit-green)' },
+            { key:'done', title:'DONE', color:'var(--burgundy)' },
+        ];
+        board.innerHTML = cols.map(col => `
+            <div class="kanban-column">
+                <div class="kanban-col-header">
+                    <div class="kanban-col-title" style="color:${col.color}">${col.title}</div>
+                    <div class="kanban-col-count">${kanbanData[col.key].length}</div>
+                </div>
+                ${kanbanData[col.key].map(c => `
+                    <div class="kanban-card" draggable="true">
+                        <div class="kanban-card-title">${c.title}</div>
+                        <div class="kanban-card-desc">${c.desc}</div>
+                        <div class="kanban-card-meta">
+                            <div class="kanban-card-agent">${c.agent}</div>
+                            <div class="kanban-card-priority priority-${c.priority}"></div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `).join('');
+    }
+
+    // ═══════════════════════════════════════════
+    // CRON TABLE
+    // ═══════════════════════════════════════════
+    function renderCron() {
+        document.getElementById('cronTable').innerHTML = `
+            <table class="cron-table">
+                <thead><tr>
+                    <th>JOB NAME</th><th>SCHEDULE</th><th>STATUS</th><th>DELIVERY</th>
+                </tr></thead>
+                <tbody>${cronJobs.map(j => `
+                    <tr>
+                        <td style="color:var(--gold)">${j.name}</td>
+                        <td>${j.schedule}</td>
+                        <td style="color:${j.status==='ok'?'var(--circuit-green)':'#EF4444'}">${j.status.toUpperCase()}</td>
+                        <td>${j.delivery}</td>
+                    </tr>
+                `).join('')}</tbody>
+            </table>
+        `;
+    }
+
+    // ═══════════════════════════════════════════
+    // AGENT MODAL + CHAT
+    // ═══════════════════════════════════════════
+    let currentAgent = null;
+    const chatHistory = {};
+
+    function openAgentModal(agent) {
+        currentAgent = agent;
+        document.getElementById('modalName').textContent = agent.name;
+        document.getElementById('modalRole').textContent = agent.role;
+        document.getElementById('modalChatName').textContent = agent.name;
+        document.getElementById('modalCapabilities').innerHTML = agent.capabilities.map(c => `<span class="label">▸</span> <span class="value">${c}</span>`).join('<br>');
+        document.getElementById('modalActivity').innerHTML = agent.activity.map(a => `<span class="label">↳</span> <span class="value">${a}</span>`).join('<br>');
+
+        const sc = document.getElementById('modalSprite');
+        sc.innerHTML = `<canvas id="modalSpriteCanvas" style="width:48px;height:60px;image-rendering:pixelated"></canvas>`;
+        setTimeout(() => {
+            const c = document.getElementById('modalSpriteCanvas');
+            if (c) { c.width=16; c.height=20; drawPixelCharacter(c, agent.color, variants[agents.indexOf(agent)]); }
+        }, 50);
+
+        if (!chatHistory[agent.id]) chatHistory[agent.id] = [{ sender:'agent', text:`> System initialized. ${agent.name} online. ${agent.role} ready.` }];
+        renderChat();
+        document.getElementById('agentModal').classList.add('open');
+    }
+
+    function closeAgentModal() { document.getElementById('agentModal').classList.remove('open'); currentAgent = null; }
+
+    function renderChat() {
+        const el = document.getElementById('chatMessages');
+        if (!currentAgent) return;
+        el.innerHTML = chatHistory[currentAgent.id].map(m => `
+            <div class="chat-msg ${m.sender}">
+                <div class="sender">${m.sender==='user'?'>_YOU':currentAgent.name.toUpperCase()}</div>
+                ${m.text}
+            </div>
+        `).join('');
+        el.scrollTop = el.scrollHeight;
+    }
+
+    function sendChat() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text || !currentAgent) return;
+        chatHistory[currentAgent.id].push({ sender:'user', text });
+        input.value = '';
+        renderChat();
+        setTimeout(() => {
+            const responses = [
+                `> Processing request... Acknowledged. I'll handle that.`,
+                `> Query received. Analyzing data streams now.`,
+                `> Command logged. Routing to appropriate subsystem.`,
+                `> Understood. Initiating workflow pipeline.`,
+                `> Task queued. Estimated completion: 2.3s.`,
+                `> Roger. Updating internal state accordingly.`,
+            ];
+            chatHistory[currentAgent.id].push({ sender:'agent', text: responses[Math.floor(Math.random()*responses.length)] });
+            renderChat();
+        }, 600 + Math.random() * 1000);
+    }
+
+    // ═══════════════════════════════════════════
+    // TABS
+    // ═══════════════════════════════════════════
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('tab-'+tabId).classList.add('active');
+        if (tabId === 'swarm') setTimeout(renderSwarm, 100);
+    }
+
+    // ═══════════════════════════════════════════
+    // INIT
+    // ═══════════════════════════════════════════
+    document.getElementById('date').textContent = new Date().toLocaleDateString('en-ZA', { weekday:'short', year:'numeric', month:'short', day:'numeric' });
+    renderKanban();
+    renderCron();
+    setTimeout(renderSwarm, 200);
+    window.addEventListener('resize', () => { if (document.getElementById('tab-swarm').classList.contains('active')) renderSwarm(); });
+    </script>
+
+    <!-- React Three Fiber 3D Scene -->
+    <script type="text/babel">
+    const { useState, useRef, useMemo } = React;
+    const { Canvas, useFrame } = window.ReactThreeFiber || {};
+
+    // Simple 3D scene using vanilla Three.js if React Three Fiber fails to load
+    function initThreeScene() {
+        if (typeof THREE === 'undefined') return;
+
+        const container = document.getElementById('canvas-container');
+        if (!container) return;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 0);
+        container.appendChild(renderer.domElement);
+
+        // Neon geometry
+        const gold = new THREE.Color(0xC9A84C);
+        const green = new THREE.Color(0x00FF41);
+        const burgundy = new THREE.Color(0x4A0E0E);
+
+        // Create 3D neon frames
+        const frameGeometry = new THREE.BoxGeometry(3, 2, 0.1);
+        const frameMaterial = new THREE.MeshBasicMaterial({ 
+            color: gold, 
+            wireframe: true,
+            transparent: true,
+            opacity: 0.3
+        });
+
+        const frames = [];
+        for (let i = 0; i < 5; i++) {
+            const frame = new THREE.Mesh(frameGeometry, frameMaterial.clone());
+            frame.position.set(
+                (Math.random() - 0.5) * 8,
+                (Math.random() - 0.5) * 4,
+                -2 - Math.random() * 3
+            );
+            frame.rotation.set(
+                Math.random() * Math.PI,
+                Math.random() * Math.PI,
+                Math.random() * Math.PI
+            );
+            scene.add(frame);
+            frames.push(frame);
+        }
+
+        // Circuit board lines
+        const lineMaterial = new THREE.LineBasicMaterial({ 
+            color: green, 
+            transparent: true, 
+            opacity: 0.2 
+        });
+
+        for (let i = 0; i < 20; i++) {
+            const points = [];
+            points.push(new THREE.Vector3(
+                (Math.random() - 0.5) * 10,
+                (Math.random() - 0.5) * 6,
+                -1 - Math.random() * 4
+            ));
+            points.push(new THREE.Vector3(
+                (Math.random() - 0.5) * 10,
+                (Math.random() - 0.5) * 6,
+                -1 - Math.random() * 4
+            ));
+            const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+            const line = new THREE.Line(lineGeometry, lineMaterial);
+            scene.add(line);
+        }
+
+        // Floating orbs (digital cherubs representation)
+        const orbGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+        const orbMaterial = new THREE.MeshBasicMaterial({ 
+            color: gold, 
+            transparent: true, 
+            opacity: 0.6 
+        });
+
+        const orbs = [];
+        for (let i = 0; i < 8; i++) {
+            const orb = new THREE.Mesh(orbGeometry, orbMaterial.clone());
+            orb.position.set(
+                (Math.random() - 0.5) * 6,
+                (Math.random() - 0.5) * 4,
+                -1 - Math.random() * 2
+            );
+            scene.add(orb);
+            orbs.push(orb);
+        }
+
+        camera.position.z = 5;
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            frames.forEach((frame, i) => {
+                frame.rotation.x += 0.001 * (i + 1);
+                frame.rotation.y += 0.002 * (i + 1);
+            });
+            
+            orbs.forEach((orb, i) => {
+                orb.position.y += Math.sin(Date.now() * 0.001 + i) * 0.002;
+            });
+            
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    }
+
+    // Initialize Three.js scene
+    setTimeout(initThreeScene, 100);
+    </script>
+
+    <script>
+    // Code overlay text
+    const codeLines = [
+        'ROBUSCA::INIT> loading agent fleet...', 'POLISIA::SYNC> connecting to Orgo VM...', 'CHARLIE::VOICE> Twilio socket established',
+        'NALEDI::WHATSAPP> broadcast channel active', 'CASHCLAW::REVENUE> invoice pipeline ready', 'ANASTACIA::OPS> inventory scan complete',
+        'ADAM::DEALS> partnership queue loaded', 'PERPLEXITY::RESEARCH> market data synced', 'SYSTEM::HEALTH> all 8 agents operational',
+        'DOCKER::STATUS> 4/4 containers running', 'HERMES::VERSION> v0.17.0', 'CRON::SCHEDULER> 11 jobs active',
+        'FACEBOOK::TOKEN> authenticated', 'HIGHSFIELD::CREDITS> 1000 remaining', 'FREEPIK::API> connected',
+        'OBSIDIAN::BRAIN> 50+ files indexed', 'STUDEx::MEAT> R4.09M all-time', 'CASHCLAW::SaaS> build complete',
+        'GLOBAL::MARKETS> pipeline active', 'COFFEE::PLANNING> phase 1', 'HEALTH::PROPOSAL> ready',
+        'ORGO::VM> b454450e running', 'DAYTONA::STORAGE> 11 sandboxes', 'MAC::MINI> M4 Pro online',
+        'POLISIA::ORCHESTRATE> 6 businesses', 'CONTENT::PIPELINE> Higgsfield→FB/IG', 'ADS::GOOGLE> pending setup',
+    ];
+    const overlay = document.querySelector('.code-overlay');
+    if (!overlay) {
+        const co = document.createElement('div');
+        co.className = 'code-overlay';
+        co.textContent = codeLines.join('\n').repeat(5);
+        document.body.appendChild(co);
+    }
+    </script>
+</body>
+</html>

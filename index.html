@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StudEx Mission Control — Agentes Nest</title>
+    <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg-primary: #0D1117;
+            --bg-secondary: #161B22;
+            --bg-tertiary: #21262D;
+            --bg-hover: #30363D;
+            --border: #30363D;
+            --border-active: #58A6FF;
+            --text-primary: #F0F6FC;
+            --text-secondary: #8B949E;
+            --text-muted: #6E7681;
+            --accent-blue: #58A6FF;
+            --accent-green: #3FB950;
+            --accent-orange: #D29922;
+            --accent-red: #F85149;
+            --accent-purple: #BC8CFF;
+            --accent-pink: #F778BA;
+            --accent-teal: #2DD4BF;
+            --accent-gold: #C9A84C;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+            --font-size-base: 16px;
+            --font-size-lg: 18px;
+            --font-size-xl: 20px;
+            --font-size-2xl: 24px;
+            --font-size-3xl: 32px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        html, body { height: 100%; font-family: var(--font-sans); background: var(--bg-primary); color: var(--text-primary); font-size: var(--font-size-base); }
+        #root { min-height: 100vh; display: flex; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--bg-tertiary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--bg-hover); }
+        .sidebar { width: 260px; min-width: 260px; background: var(--bg-secondary); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; }
+        .sidebar-logo svg { width: 32px; height: 32px; }
+        .sidebar-logo h1 { font-size: var(--font-size-xl); font-weight: 700; color: var(--text-primary); }
+        .sidebar-logo span { font-size: var(--font-size-sm); color: var(--text-secondary); }
+        .sidebar-nav { flex: 1; padding: 12px; overflow-y: auto; }
+        .nav-section { margin-bottom: 24px; }
+        .nav-section-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius); color: var(--text-secondary); cursor: pointer; font-size: var(--font-size-base); font-weight: 500; transition: all 0.15s ease; }
+        .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+        .nav-item.active { background: var(--accent-blue); color: #fff; }
+        .nav-item .badge { margin-left: auto; background: var(--accent-green); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 10px; font-weight: 600; }
+        .nav-item .badge.error { background: var(--accent-red); }
+        .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .topbar { height: 56px; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; background: var(--bg-secondary); }
+        .topbar-title { font-size: var(--font-size-lg); font-weight: 600; }
+        .topbar-breadcrumb { color: var(--text-secondary); font-size: var(--font-size-base); }
+        .topbar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+        .btn { padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg-tertiary); color: var(--text-primary); font-size: var(--font-size-base); font-weight: 500; cursor: pointer; transition: all 0.15s ease; font-family: var(--font-sans); }
+        .btn:hover { background: var(--bg-hover); border-color: var(--text-muted); }
+        .btn-primary { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+        .btn-primary:hover { background: #4C9AFF; }
+        .btn-success { background: var(--accent-green); border-color: var(--accent-green); color: #fff; }
+        .btn-sm { padding: 4px 10px; font-size: 13px; }
+        .content { flex: 1; padding: 24px; overflow-y: auto; }
+        .grid { display: grid; gap: 16px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .card-title { font-size: var(--font-size-lg); font-weight: 600; }
+        .stat-value { font-size: var(--font-size-3xl); font-weight: 700; font-family: var(--font-mono); }
+        .stat-label { font-size: var(--font-size-base); color: var(--text-secondary); margin-top: 4px; }
+        .stat-change { font-size: 13px; margin-top: 8px; }
+        .stat-change.positive { color: var(--accent-green); }
+        .stat-change.negative { color: var(--accent-red); }
+        .agent-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; cursor: pointer; transition: all 0.2s ease; }
+        .agent-card:hover { border-color: var(--accent-blue); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+        .agent-avatar { width: 48px; height: 48px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; }
+        .agent-name { font-size: var(--font-size-lg); font-weight: 600; margin-top: 12px; }
+        .agent-role { font-size: var(--font-size-base); color: var(--text-secondary); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+        .status-dot.online { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
+        .status-dot.offline { background: var(--text-muted); }
+        .status-dot.error { background: var(--accent-red); box-shadow: 0 0 6px var(--accent-red); }
+        .vm-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; cursor: pointer; transition: all 0.2s ease; }
+        .vm-card:hover { border-color: var(--accent-teal); transform: translateY(-2px); }
+        .vm-card.selected { border-color: var(--accent-teal); box-shadow: 0 0 0 1px var(--accent-teal); }
+        .vm-name { font-size: var(--font-size-xl); font-weight: 700; }
+        .vm-status { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .kanban { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; }
+        .kanban-column { min-width: 280px; flex: 1; }
+        .kanban-header { font-size: var(--font-size-base); font-weight: 600; color: var(--text-secondary); padding: 8px 0; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .kanban-count { background: var(--bg-tertiary); padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+        .kanban-card { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.15s ease; }
+        .kanban-card:hover { border-color: var(--accent-blue); }
+        .kanban-card-title { font-size: var(--font-size-base); font-weight: 500; }
+        .kanban-card-meta { font-size: 13px; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; gap: 8px; }
+        .priority-high { border-left: 3px solid var(--accent-red); }
+        .priority-med { border-left: 3px solid var(--accent-orange); }
+        .priority-low { border-left: 3px solid var(--accent-teal); }
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .terminal { background: #0D1117; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; font-family: var(--font-mono); font-size: var(--font-size-base); max-height: 400px; overflow-y: auto; }
+        .terminal-line { margin-bottom: 4px; }
+        .terminal-prompt { color: var(--accent-green); }
+        .terminal-output { color: var(--text-secondary); }
+        .terminal-error { color: var(--accent-red); }
+        .search-box { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; color: var(--text-primary); font-size: var(--font-size-base); width: 100%; font-family: var(--font-sans); }
+        .search-box:focus { outline: none; border-color: var(--accent-blue); }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .modal { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 90%; max-width: 800px; max-height: 80vh; overflow-y: auto; padding: 24px; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .modal-title { font-size: var(--font-size-2xl); font-weight: 700; }
+        .modal-close { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; padding: 4px; }
+        .modal-close:hover { color: var(--text-primary); }
+        .chat-panel { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); display: flex; flex-direction: column; height: 400px; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 16px; }
+        .chat-message { margin-bottom: 12px; }
+        .chat-message.user { text-align: right; }
+        .chat-message.assistant { text-align: left; }
+        .chat-bubble { display: inline-block; max-width: 80%; padding: 10px 14px; border-radius: var(--radius-lg); font-size: var(--font-size-base); line-height: 1.5; }
+        .chat-message.user .chat-bubble { background: var(--accent-blue); color: #fff; border-bottom-right-radius: 4px; }
+        .chat-message.assistant .chat-bubble { background: var(--bg-tertiary); border-bottom-left-radius: 4px; }
+        .chat-input-area { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+        .chat-input { flex: 1; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; color: var(--text-primary); font-size: var(--font-size-base); font-family: var(--font-sans); }
+        .chat-input:focus { outline: none; border-color: var(--accent-blue); }
+        .cron-table { width: 100%; border-collapse: collapse; }
+        .cron-table th, .cron-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: var(--font-size-base); }
+        .cron-table th { color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .cron-table tr:hover { background: var(--bg-tertiary); }
+        .progress-bar { height: 6px; background: var(--bg-tertiary); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
+        .swarm-container { position: relative; height: 400px; display: flex; align-items: center; justify-content: center; }
+        .swarm-center { width: 80px; height: 80px; border-radius: 50%; background: var(--accent-gold); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: #000; position: absolute; z-index: 2; }
+        .swarm-node { position: absolute; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; border: 2px solid transparent; }
+        .swarm-node:hover { transform: scale(1.1); border-color: var(--accent-blue); }
+        .swarm-line { position: absolute; height: 2px; background: var(--border); transform-origin: left center; }
+        .tab-bar { display: flex; gap: 4px; padding: 4px; background: var(--bg-tertiary); border-radius: var(--radius); margin-bottom: 20px; }
+        .tab { padding: 8px 16px; border-radius: 6px; font-size: var(--font-size-base); font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: all 0.15s ease; }
+        .tab:hover { color: var(--text-primary); }
+        .tab.active { background: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow); }
+        .vm-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .vm-detail-full { grid-column: 1 / -1; }
+        .vm-terminal { background: #000; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; font-family: var(--font-mono); font-size: var(--font-size-lg); min-height: 300px; }
+        .vm-terminal-line { margin-bottom: 6px; }
+        .vm-terminal-input { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+        .vm-terminal-input input { flex: 1; background: transparent; border: none; color: var(--accent-green); font-family: var(--font-mono); font-size: var(--font-size-lg); outline: none; }
+        .openclaw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+        .openclaw-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; }
+        .openclaw-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .openclaw-icon { width: 40px; height: 40px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .openclaw-name { font-size: var(--font-size-lg); font-weight: 600; }
+        .openclaw-provider { font-size: 13px; color: var(--text-muted); }
+        .content-pipeline { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--bg-tertiary); border-radius: var(--radius); margin-bottom: 12px; }
+        .pipeline-step { display: flex; align-items: center; gap: 8px; }
+        .pipeline-arrow { color: var(--text-muted); font-size: 18px; }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .kanban { flex-direction: column; }
+            .kanban-column { min-width: auto; }
+            .vm-detail { grid-template-columns: 1fr; }
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 5px currentColor; } 50% { box-shadow: 0 0 20px currentColor; } }
+        .glow { animation: glow 2s infinite; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+
+        // ═══════════════════════════════════════════════════════════════
+        // DATA
+        // ═══════════════════════════════════════════════════════════════
+
+        const AGENTS = [
+            { id: 'robusca', name: 'Robusca', role: 'Chief of Staff', color: '#C9A84C', icon: '♛', status: 'online', model: 'claude-sonnet-4', provider: 'Anthropic', desc: 'Orchestrates all agents, manages daily ops, coordinates 6 businesses' },
+            { id: 'polsia', name: 'Polsia', role: 'VM Orchestrator', color: '#C9A84C', icon: '⚡', status: 'online', model: 'claude-sonnet-4', provider: 'Anthropic', desc: 'Manages Agentes Nest Cloud VMs, deploys services, monitors infrastructure' },
+            { id: 'anastacia', name: 'Anastacia', role: 'Chief Operations', color: '#E5E7EB', icon: '◈', status: 'online', model: 'claude-sonnet-4', provider: 'Anthropic', desc: 'Operations management, process optimization, team coordination' },
+            { id: 'adam', name: 'Adam Smasher', role: 'Deals & Partnerships', color: '#EF4444', icon: '⚔', status: 'online', model: 'claude-sonnet-4', provider: 'Anthropic', desc: 'Business development, partnership outreach, deal negotiation' },
+            { id: 'charlie', name: 'Charlie', role: 'Voice Sales', color: '#2DD4BF', icon: '◎', status: 'online', model: 'gpt-4o', provider: 'OpenAI + Dograh', desc: 'Outbound voice sales calls, customer engagement via Twilio' },
+            { id: 'naledi', name: 'Naledi', role: 'WhatsApp Strategy', color: '#A855F7', icon: '✦', status: 'online', model: 'claude-sonnet-4', provider: 'Anthropic', desc: 'WhatsApp marketing, customer support, broadcast campaigns' },
+            { id: 'cashclaw', name: 'CashClaw', role: 'Revenue Orchestrator', color: '#F97316', icon: '⚗', status: 'online', model: 'claude-sonnet-4', provider: 'Anthropic', desc: 'Revenue recovery, abandoned cart recovery, Shopify optimization' },
+            { id: 'perplexity', name: 'Perplexity', role: 'External Research', color: '#3B82F6', icon: '⬢', status: 'online', model: 'sonar-pro', provider: 'Perplexity', desc: 'Market research, competitor analysis, trend monitoring' },
+        ];
+
+        const OPENCLAWS = [
+            { id: 'oc-1', name: 'StudEx Meat Bot', provider: 'MiniMax', model: 'minimax-text', status: 'online', platform: 'minimax', desc: 'Customer service for StudEx Meat orders' },
+            { id: 'oc-2', name: 'Global Markets Analyst', provider: 'MiniMax', model: 'minimax-text', status: 'online', platform: 'minimax', desc: 'Real-time market analysis and alerts' },
+            { id: 'oc-3', name: 'CashClaw Support', provider: 'MiniMax', model: 'minimax-text', status: 'online', platform: 'minimax', desc: 'SaaS customer onboarding and support' },
+            { id: 'oc-4', name: 'LAISA Coordinator', provider: 'KimiClaw', model: 'kimi-v2', status: 'online', platform: 'kimi', desc: 'Aesthetic medicine appointment scheduling' },
+            { id: 'oc-5', name: 'Coffee Orders', provider: 'KimiClaw', model: 'kimi-v2', status: 'online', platform: 'kimi', desc: 'StudEx Coffee order management' },
+            { id: 'oc-6', name: 'Content Writer', provider: 'MiniMax', model: 'minimax-text', status: 'online', platform: 'minimax', desc: 'Blog posts, social media, email campaigns' },
+            { id: 'oc-7', name: 'Data Analyst', provider: 'KimiClaw', model: 'kimi-v2', status: 'online', platform: 'kimi', desc: 'Business intelligence, reporting, dashboards' },
+        ];
+
+        const VMS = [
+            { id: 'meat', name: 'StudEx Meat', type: 'Auto Meat', status: 'running', url: 'orgo.ai/desktops/b454450e', ip: '10.0.1.101', specs: '4 vCPU / 8GB RAM / 50GB SSD', uptime: '14d 6h', heartbeat: '2m ago', generation: 4 },
+            { id: 'hermes', name: 'Hermes Agent', type: 'AI Agent', status: 'running', url: 'orgo.ai/desktops/hermes-01', ip: '10.0.1.102', specs: '8 vCPU / 16GB RAM / 100GB SSD', uptime: '30d 12h', heartbeat: '30s ago', generation: 4 },
+            { id: 'darkfactory', name: 'D@RK F@C#0RY', type: 'Dev Factory', status: 'running', url: 'orgo.ai/desktops/dark-factory', ip: '10.0.1.103', specs: '16 vCPU / 32GB RAM / 200GB SSD', uptime: '7d 3h', heartbeat: '1m ago', generation: 4 },
+            { id: 'global', name: 'Global Markets', type: 'Trading', status: 'running', url: 'orgo.ai/desktops/global-markets', ip: '10.0.1.104', specs: '8 vCPU / 16GB RAM / 100GB SSD', uptime: '21d 8h', heartbeat: '45s ago', generation: 4 },
+            { id: 'pharma', name: 'Pharmasyntez + SGM', type: 'Partnership', status: 'running', url: 'orgo.ai/desktops/pharma-sgm', ip: '10.0.1.105', specs: '4 vCPU / 8GB RAM / 50GB SSD', uptime: '10d 2h', heartbeat: '3m ago', generation: 4 },
+            { id: 'art', name: 'ART Engineering - SGM', type: 'Engineering', status: 'running', url: 'orgo.ai/desktops/art-sgm', ip: '10.0.1.106', specs: '8 vCPU / 16GB RAM / 100GB SSD', uptime: '5d 18h', heartbeat: '2m ago', generation: 4 },
+            { id: 'moz', name: 'Mozambique - SGM', type: 'Regional', status: 'running', url: 'orgo.ai/desktops/moz-sgm', ip: '10.0.1.107', specs: '4 vCPU / 8GB RAM / 50GB SSD', uptime: '12d 4h', heartbeat: '5m ago', generation: 4 },
+            { id: 'afrika', name: 'Afrika Buiz - SGM', type: 'Regional', status: 'running', url: 'orgo.ai/desktops/afrika-sgm', ip: '10.0.1.108', specs: '4 vCPU / 8GB RAM / 50GB SSD', uptime: '8d 10h', heartbeat: '1m ago', generation: 4 },
+            { id: 'laisa', name: 'LAISA Medical', type: 'Healthcare', status: 'running', url: 'orgo.ai/desktops/laisa-med', ip: '10.0.1.109', specs: '4 vCPU / 8GB RAM / 50GB SSD', uptime: '6d 22h', heartbeat: '4m ago', generation: 4 },
+            { id: 'sgm-meat', name: 'SGM - Afrika Buiz', type: 'Regional', status: 'running', url: 'orgo.ai/desktops/sgm-afrika', ip: '10.0.1.110', specs: '4 vCPU / 8GB RAM / 50GB SSD', uptime: '9d 15h', heartbeat: '2m ago', generation: 4 },
+        ];
+
+        const CRON_JOBS = [
+            { id: 'studex-daily', name: 'StudEx Daily Report', schedule: '0 7 * * *', status: 'ok', next: '2026-06-23 07:00', delivery: 'Slack #naledi_nexus' },
+            { id: 'naledi-standup', name: 'Naledi Standup', schedule: '30 10 * * *', status: 'ok', next: '2026-06-23 10:30', delivery: 'WhatsApp +12563986827' },
+            { id: 'nexus-evening', name: 'Nexus Evening Brief', schedule: '0 18 * * *', status: 'ok', next: '2026-06-23 18:00', delivery: 'Slack #naledi_nexus' },
+            { id: 'studex-midnight', name: 'StudEx Midnight Ops', schedule: '0 0 * * *', status: 'ok', next: '2026-06-24 00:00', delivery: 'Slack #naledi_nexus' },
+            { id: 'cashclaw-monitor', name: 'CashClaw Revenue Monitor', schedule: '0 */4 * * *', status: 'ok', next: '2026-06-23 12:00', delivery: 'Slack #naledi_nexus' },
+            { id: 'fb-auto-post', name: 'Facebook Auto Poster', schedule: '0 9,14,19 * * *', status: 'ok', next: '2026-06-23 14:00', delivery: 'Facebook Page' },
+            { id: 'ig-reels', name: 'Instagram Reels Scheduler', schedule: '0 10 * * 1,3,5', status: 'ok', next: '2026-06-24 10:00', delivery: 'Instagram @ramaphosatumelo' },
+            { id: 'google-ads-sync', name: 'Google Ads Sync', schedule: '0 6 * * *', status: 'error', next: '2026-06-23 06:00', delivery: 'Google Ads API' },
+            { id: 'obsidian-sync', name: 'Obsidian Vault Sync', schedule: '*/30 * * * *', status: 'ok', next: '2026-06-23 09:30', delivery: 'GitHub' },
+            { id: 'higgsfield-credits', name: 'Higgsfield Credits Check', schedule: '0 8 * * *', status: 'ok', next: '2026-06-23 08:00', delivery: 'Slack #naledi_nexus' },
+            { id: 'orgo-health', name: 'Agentes Nest Health Check', schedule: '*/15 * * * *', status: 'ok', next: '2026-06-23 09:15', delivery: 'Slack #naledi_nexus' },
+        ];
+
+        const TASKS = {
+            backlog: [
+                { id: 't1', title: 'Launch Google Ads campaign', agent: 'ADAM SMASHER', priority: 'high' },
+                { id: 't2', title: 'Train Qwen scribe model', agent: 'POLISIA', priority: 'med' },
+            ],
+            todo: [
+                { id: 't3', title: 'Wire Facebook auto-posting', agent: 'CASHCLAW', priority: 'high' },
+                { id: 't4', title: 'Deploy POLSIA to StudEx Meat VM', agent: 'POLISIA', priority: 'high' },
+                { id: 't5', title: 'Connect 7 OpenClaw agents', agent: 'ROBUSCA', priority: 'med' },
+            ],
+            inProgress: [
+                { id: 't6', title: 'Build Mission Control Dashboard', agent: 'ROBUSCA', priority: 'high' },
+                { id: 't7', title: 'Wire Reload integration', agent: 'ANASTACIA', priority: 'med' },
+            ],
+            done: [
+                { id: 't8', title: 'Deploy Dograh voice agent', agent: 'CHARLIE', priority: 'high' },
+                { id: 't9', title: 'Setup 11 cron jobs', agent: 'POLISIA', priority: 'med' },
+                { id: 't10', title: 'Configure Twilio + WhatsApp', agent: 'NALEDI', priority: 'high' },
+            ],
+        };
+
+        const RELOAD_STATUS = { connected: true, plan: 'Pro', features: ['API Access', 'Webhooks', 'Team Management', 'Analytics'] };
+
+        // ═══════════════════════════════════════════════════════════════
+        // COMPONENTS
+        // ═══════════════════════════════════════════════════════════════
+
+        function StatusDot({ status }) {
+            return <span className={`status-dot ${status}`} />;
+        }
+
+        function ProgressBar({ value, color }) {
+            return (
+                <div className="progress-bar">
+                    <div className="progress-fill" style={{ width: `${value}%`, background: color }} />
+                </div>
+            );
+        }
+
+        // ─── SIDEBAR ─────────────────────────────────────────────────
+        function Sidebar({ activeTab, setActiveTab }) {
+            const navItems = [
+                { section: 'COMMAND CENTER', items: [
+                    { id: 'overview', label: 'Overview', icon: '◈' },
+                    { id: 'agents', label: 'Agents', icon: '◇', badge: '8' },
+                    { id: 'openclaws', label: 'OpenClaw Fleet', icon: '⬢', badge: '7' },
+                    { id: 'swarm', label: 'Swarm', icon: '✦' },
+                    { id: 'tasks', label: 'Tasks', icon: '⚔' },
+                ]},
+                { section: 'INFRASTRUCTURE', items: [
+                    { id: 'vms', label: 'Agentes Nest Cloud', icon: '⬡', badge: '10' },
+                    { id: 'terminal', label: 'Terminal', icon: '⌗' },
+                ]},
+                { section: 'OPERATIONS', items: [
+                    { id: 'cron', label: 'Cron Jobs', icon: '◎', badge: '11' },
+                    { id: 'content', label: 'Content Pipeline', icon: '⬢' },
+                    { id: 'reload', label: 'Reload', icon: '⟳' },
+                ]},
+                { section: 'KNOWLEDGE', items: [
+                    { id: 'memory', label: 'Obsidian Vault', icon: '◈' },
+                    { id: 'nas', label: 'NAS Drives', icon: '⬡', badge: 'LaCie' },
+                ]},
+            ];
+
+            return (
+                <div className="sidebar">
+                    <div className="sidebar-header">
+                        <div className="sidebar-logo">
+                            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 700, color: '#000' }}>S</div>
+                            <div>
+                                <h1>StudEx</h1>
+                                <span>Mission Control</span>
+                            </div>
+                        </div>
+                    </div>
+                    <nav className="sidebar-nav">
+                        {navItems.map(section => (
+                            <div key={section.section} className="nav-section">
+                                <div className="nav-section-title">{section.section}</div>
+                                {section.items.map(item => (
+                                    <div
+                                        key={item.id}
+                                        className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
+                                        onClick={() => setActiveTab(item.id)}
+                                    >
+                                        <span>{item.icon}</span>
+                                        <span>{item.label}</span>
+                                        {item.badge && <span className="badge">{item.badge}</span>}
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </nav>
+                    <div style={{ padding: '16px', borderTop: '1px solid var(--border)' }}>
+                        <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                            <div>Agentes Nest: <span style={{ color: 'var(--accent-green)' }}>10 VMs Online</span></div>
+                            <div style={{ marginTop: 4 }}>Reload: <span style={{ color: 'var(--accent-green)' }}>Connected</span></div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── OVERVIEW ────────────────────────────────────────────────
+        function Overview({ setActiveTab }) {
+            return (
+                <div>
+                    <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700, marginBottom: 20 }}>Command Center</h2>
+                    <div className="grid grid-4" style={{ marginBottom: 20 }}>
+                        <div className="card">
+                            <div className="stat-value" style={{ color: 'var(--accent-green)' }}>8</div>
+                            <div className="stat-label">Hermes Agents</div>
+                            <div className="stat-change positive">All online</div>
+                        </div>
+                        <div className="card">
+                            <div className="stat-value" style={{ color: 'var(--accent-blue)' }}>7</div>
+                            <div className="stat-label">OpenClaw Agents</div>
+                            <div className="stat-change positive">All connected</div>
+                        </div>
+                        <div className="card">
+                            <div className="stat-value" style={{ color: 'var(--accent-teal)' }}>10</div>
+                            <div className="stat-label">Cloud VMs</div>
+                            <div className="stat-change positive">Agentes Nest</div>
+                        </div>
+                        <div className="card">
+                            <div className="stat-value" style={{ color: 'var(--accent-gold)' }}>11</div>
+                            <div className="stat-label">Cron Jobs</div>
+                            <div className="stat-change negative">1 error</div>
+                        </div>
+                    </div>
+                    <div className="grid grid-2">
+                        <div className="card">
+                            <div className="card-header">
+                                <div className="card-title">6 Businesses</div>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                {[
+                                    { name: 'StudEx Meat', revenue: 'R4.09M', color: 'var(--accent-green)' },
+                                    { name: 'CashClaw SaaS', revenue: 'R85K setup', color: 'var(--accent-orange)' },
+                                    { name: 'Global Markets', revenue: 'Pipeline', color: 'var(--accent-blue)' },
+                                    { name: 'SafeSight/LAISA', revenue: 'Proposal', color: 'var(--accent-purple)' },
+                                    { name: 'StudEx Coffee', revenue: 'Planning', color: 'var(--accent-gold)' },
+                                    { name: 'StudEx OS', revenue: 'Building', color: 'var(--accent-teal)' },
+                                ].map((b, i) => (
+                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <span style={{ fontWeight: 500 }}>{b.name}</span>
+                                        <span style={{ color: b.color, fontFamily: 'var(--font-mono)', fontSize: 13 }}>{b.revenue}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="card">
+                            <div className="card-header">
+                                <div className="card-title">Recent Activity</div>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                {[
+                                    { time: '2m ago', text: 'Polsia deployed to StudEx Meat VM', color: 'var(--accent-green)' },
+                                    { time: '15m ago', text: 'CashClaw recovered R2,340 abandoned carts', color: 'var(--accent-orange)' },
+                                    { time: '1h ago', text: 'Naledi sent 45 WhatsApp broadcasts', color: 'var(--accent-purple)' },
+                                    { time: '2h ago', text: 'Charlie completed 3 voice sales calls', color: 'var(--accent-teal)' },
+                                    { time: '3h ago', text: 'Perplexity published market report', color: 'var(--accent-blue)' },
+                                ].map((a, i) => (
+                                    <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                                        <span style={{ color: 'var(--text-muted)', fontSize: 13, minWidth: 60 }}>{a.time}</span>
+                                        <span style={{ fontSize: 14 }}>{a.text}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── AGENTS ──────────────────────────────────────────────────
+        function Agents({ onSelectAgent }) {
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                        <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700 }}>Hermes Agents</h2>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <input className="search-box" placeholder="Search agents..." style={{ width: 240 }} />
+                            <button className="btn btn-primary">+ Add Agent</button>
+                        </div>
+                    </div>
+                    <div className="grid grid-4">
+                        {AGENTS.map(agent => (
+                            <div key={agent.id} className="agent-card" onClick={() => onSelectAgent(agent)}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                    <div className="agent-avatar" style={{ background: agent.color + '20', color: agent.color, border: `2px solid ${agent.color}` }}>
+                                        {agent.icon}
+                                    </div>
+                                    <StatusDot status={agent.status} />
+                                </div>
+                                <div className="agent-name">{agent.name}</div>
+                                <div className="agent-role">{agent.role}</div>
+                                <div style={{ marginTop: 8, fontSize: 13, color: 'var(--text-muted)' }}>
+                                    {agent.model} · {agent.provider}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── OPENCLAW FLEET ──────────────────────────────────────────
+        function OpenClawFleet() {
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                        <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700 }}>OpenClaw Fleet</h2>
+                        <button className="btn btn-primary">+ Add OpenClaw</button>
+                    </div>
+                    <div className="openclaw-grid">
+                        {OPENCLAWS.map(oc => (
+                            <div key={oc.id} className="openclaw-card">
+                                <div className="openclaw-header">
+                                    <div className="openclaw-icon" style={{ background: oc.platform === 'minimax' ? 'var(--accent-blue)' : 'var(--accent-purple)', color: '#fff' }}>
+                                        {oc.platform === 'minimax' ? 'M' : 'K'}
+                                    </div>
+                                    <div>
+                                        <div className="openclaw-name">{oc.name}</div>
+                                        <div className="openclaw-provider">{oc.provider} · {oc.model}</div>
+                                    </div>
+                                    <StatusDot status={oc.status} />
+                                </div>
+                                <div style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{oc.desc}</div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── SWARM ───────────────────────────────────────────────────
+        function Swarm({ onSelectAgent }) {
+            const nodes = AGENTS.map((agent, i) => {
+                const angle = (i / AGENTS.length) * 2 * Math.PI - Math.PI / 2;
+                const radius = 140;
+                return {
+                    ...agent,
+                    x: 200 + Math.cos(angle) * radius,
+                    y: 200 + Math.sin(angle) * radius,
+                };
+            });
+
+            return (
+                <div>
+                    <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700, marginBottom: 20 }}>Agent Swarm</h2>
+                    <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                        <div className="swarm-container" style={{ background: 'radial-gradient(circle at center, var(--bg-tertiary) 0%, var(--bg-secondary) 100%)' }}>
+                            {nodes.map((node, i) => (
+                                <React.Fragment key={node.id}>
+                                    <svg style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+                                        <line x1="200" y1="200" x2={node.x} y2={node.y} stroke="var(--border)" strokeWidth="1" strokeDasharray="4 4" />
+                                    </svg>
+                                    <div
+                                        className="swarm-node"
+                                        style={{
+                                            left: node.x - 30,
+                                            top: node.y - 30,
+                                            background: node.color + '30',
+                                            color: node.color,
+                                            borderColor: node.color,
+                                        }}
+                                        onClick={() => onSelectAgent(node)}
+                                    >
+                                        {node.icon}
+                                    </div>
+                                </React.Fragment>
+                            ))}
+                            <div className="swarm-center">R</div>
+                        </div>
+                    </div>
+                    <div className="grid grid-4" style={{ marginTop: 16 }}>
+                        <div className="card" style={{ textAlign: 'center' }}>
+                            <div className="stat-value" style={{ fontSize: 'var(--font-size-2xl)', color: 'var(--accent-green)' }}>8</div>
+                            <div className="stat-label">Active Agents</div>
+                        </div>
+                        <div className="card" style={{ textAlign: 'center' }}>
+                            <div className="stat-value" style={{ fontSize: 'var(--font-size-2xl)', color: 'var(--accent-blue)' }}>12</div>
+                            <div className="stat-label">Tasks In Progress</div>
+                        </div>
+                        <div className="card" style={{ textAlign: 'center' }}>
+                            <div className="stat-value" style={{ fontSize: 'var(--font-size-2xl)', color: 'var(--accent-orange)' }}>347</div>
+                            <div className="stat-label">Messages Today</div>
+                        </div>
+                        <div className="card" style={{ textAlign: 'center' }}>
+                            <div className="stat-value" style={{ fontSize: 'var(--font-size-2xl)', color: 'var(--accent-teal)' }}>98.2%</div>
+                            <div className="stat-label">Success Rate</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── TASKS (KANBAN) ──────────────────────────────────────────
+        function Tasks() {
+            const columns = [
+                { id: 'backlog', title: 'Backlog', color: 'var(--text-muted)', tasks: TASKS.backlog },
+                { id: 'todo', title: 'Todo', color: 'var(--accent-blue)', tasks: TASKS.todo },
+                { id: 'inProgress', title: 'In Progress', color: 'var(--accent-orange)', tasks: TASKS.inProgress },
+                { id: 'done', title: 'Done', color: 'var(--accent-green)', tasks: TASKS.done },
+            ];
+
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                        <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700 }}>Task Board</h2>
+                        <button className="btn btn-primary">+ New Task</button>
+                    </div>
+                    <div className="kanban">
+                        {columns.map(col => (
+                            <div key={col.id} className="kanban-column">
+                                <div className="kanban-header">
+                                    <span style={{ color: col.color }}>●</span>
+                                    {col.title}
+                                    <span className="kanban-count">{col.tasks.length}</span>
+                                </div>
+                                {col.tasks.map(task => (
+                                    <div key={task.id} className={`kanban-card priority-${task.priority}`}>
+                                        <div className="kanban-card-title">{task.title}</div>
+                                        <div className="kanban-card-meta">
+                                            <span className="tag" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>{task.agent}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── VMS (AGENTES NEST CLOUD) ────────────────────────────────
+        function VMs({ onSelectVM }) {
+            const [search, setSearch] = useState('');
+            const filtered = VMS.filter(vm =>
+                vm.name.toLowerCase().includes(search.toLowerCase()) ||
+                vm.type.toLowerCase().includes(search.toLowerCase())
+            );
+
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                        <div>
+                            <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700 }}>Agentes Nest Cloud VM</h2>
+                            <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>Powered by Orgo.ai · 10 virtual machines</p>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <input className="search-box" placeholder="Search VMs..." style={{ width: 240 }} value={search} onChange={e => setSearch(e.target.value)} />
+                            <button className="btn btn-success">+ Deploy VM</button>
+                        </div>
+                    </div>
+                    <div className="grid grid-3">
+                        {filtered.map(vm => (
+                            <div key={vm.id} className="vm-card" onClick={() => onSelectVM(vm)}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                    <div>
+                                        <div className="vm-name">{vm.name}</div>
+                                        <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{vm.type}</div>
+                                    </div>
+                                    <StatusDot status={vm.status === 'running' ? 'online' : 'offline'} />
+                                </div>
+                                <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                                        <span style={{ color: 'var(--text-secondary)' }}>Specs</span>
+                                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>{vm.specs}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                                        <span style={{ color: 'var(--text-secondary)' }}>Uptime</span>
+                                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>{vm.uptime}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                                        <span style={{ color: 'var(--text-secondary)' }}>Heartbeat</span>
+                                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--accent-green)' }}>{vm.heartbeat}</span>
+                                    </div>
+                                </div>
+                                <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+                                    <button className="btn btn-sm" style={{ flex: 1 }}>Open VNC</button>
+                                    <button className="btn btn-sm" style={{ flex: 1 }}>Terminal</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── VM DETAIL MODAL ─────────────────────────────────────────
+        function VMDetail({ vm, onClose }) {
+            const [cmd, setCmd] = useState('');
+            const [history, setHistory] = useState([
+                { type: 'output', text: `Connected to ${vm.name} (${vm.ip})` },
+                { type: 'output', text: `Type 'help' for available commands` },
+            ]);
+
+            const handleCommand = (e) => {
+                e.preventDefault();
+                if (!cmd.trim()) return;
+                const newHistory = [...history, { type: 'prompt', text: `$ ${cmd}` }];
+                if (cmd === 'help') {
+                    newHistory.push({ type: 'output', text: 'Available: status, processes, docker, deploy, restart, logs, clear' });
+                } else if (cmd === 'status') {
+                    newHistory.push({ type: 'output', text: `CPU: 23% | RAM: 4.2/8GB | Disk: 12/50GB | Network: 1.2MB/s` });
+                } else if (cmd === 'docker') {
+                    newHistory.push({ type: 'output', text: 'CONTAINER ID  IMAGE  STATUS  PORTS' });
+                    newHistory.push({ type: 'output', text: 'a1b2c3  postgres:15  Up 14d  5432->5432' });
+                    newHistory.push({ type: 'output', text: 'd4e5f6  redis:7  Up 14d  6379->6379' });
+                    newHistory.push({ type: 'output', text: 'g7h8i9  studex-api  Up 14d  8000->8000' });
+                } else if (cmd === 'processes') {
+                    newHistory.push({ type: 'output', text: 'PID  USER  %CPU  %MEM  COMMAND' });
+                    newHistory.push({ type: 'output', text: '1  root  0.3  0.1  /sbin/init' });
+                    newHistory.push({ type: 'output', text: '234  postgres  2.1  15.3  postgres: wal receiver' });
+                    newHistory.push({ type: 'output', text: '567  redis  0.8  2.1  redis-server *:6379' });
+                } else if (cmd === 'clear') {
+                    setHistory([]);
+                    setCmd('');
+                    return;
+                } else {
+                    newHistory.push({ type: 'error', text: `bash: ${cmd.split(' ')[0]}: command not found` });
+                }
+                setHistory(newHistory);
+                setCmd('');
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 1000 }}>
+                        <div className="modal-header">
+                            <div>
+                                <div className="modal-title">{vm.name}</div>
+                                <div style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{vm.type} · {vm.ip} · {vm.specs}</div>
+                            </div>
+                            <button className="modal-close" onClick={onClose}>✕</button>
+                        </div>
+                        <div className="vm-detail">
+                            <div className="vm-detail-full">
+                                <div className="vm-terminal">
+                                    {history.map((line, i) => (
+                                        <div key={i} className="vm-terminal-line">
+                                            {line.type === 'prompt' && <span style={{ color: 'var(--accent-green)' }}>{line.text}</span>}
+                                            {line.type === 'output' && <span style={{ color: 'var(--text-secondary)' }}>{line.text}</span>}
+                                            {line.type === 'error' && <span style={{ color: 'var(--accent-red)' }}>{line.text}</span>}
+                                        </div>
+                                    ))}
+                                    <form onSubmit={handleCommand} className="vm-terminal-input">
+                                        <span style={{ color: 'var(--accent-green)' }}>$</span>
+                                        <input
+                                            value={cmd}
+                                            onChange={e => setCmd(e.target.value)}
+                                            placeholder="Enter command..."
+                                            autoFocus
+                                        />
+                                    </form>
+                                </div>
+                            </div>
+                            <div className="card">
+                                <div className="card-title" style={{ marginBottom: 12 }}>Quick Actions</div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                    <button className="btn" style={{ width: '100%', textAlign: 'left' }}>Open VNC Console</button>
+                                    <button className="btn" style={{ width: '100%', textAlign: 'left' }}>View Docker Containers</button>
+                                    <button className="btn" style={{ width: '100%', textAlign: 'left' }}>View Logs</button>
+                                    <button className="btn" style={{ width: '100%', textAlign: 'left' }}>Restart Services</button>
+                                    <button className="btn" style={{ width: '100%', textAlign: 'left' }}>Deploy Agent</button>
+                                </div>
+                            </div>
+                            <div className="card">
+                                <div className="card-title" style={{ marginBottom: 12 }}>VM Info</div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                        <span style={{ color: 'var(--text-secondary)' }}>URL</span>
+                                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{vm.url}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                        <span style={{ color: 'var(--text-secondary)' }}>Generation</span>
+                                        <span style={{ fontFamily: 'var(--font-mono)' }}>{vm.generation}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                        <span style={{ color: 'var(--text-secondary)' }}>Status</span>
+                                        <span style={{ color: 'var(--accent-green)' }}>● Running</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── TERMINAL ────────────────────────────────────────────────
+        function Terminal() {
+            const [cmd, setCmd] = useState('');
+            const [history, setHistory] = useState([
+                { type: 'output', text: 'StudEx Mission Control Terminal' },
+                { type: 'output', text: 'Connected to Hermes v0.17.0 on macOS' },
+                { type: 'output', text: "Type 'help' for available commands\n" },
+            ]);
+
+            const handleCommand = (e) => {
+                e.preventDefault();
+                if (!cmd.trim()) return;
+                const newHistory = [...history, { type: 'prompt', text: `$ ${cmd}` }];
+                if (cmd === 'help') {
+                    newHistory.push({ type: 'output', text: 'Commands: hermes, agents, vms, cron, status, clear' });
+                } else if (cmd === 'agents') {
+                    AGENTS.forEach(a => newHistory.push({ type: 'output', text: `${a.icon} ${a.name.padEnd(16)} ${a.role.padEnd(24)} ${a.status}` }));
+                } else if (cmd === 'vms') {
+                    VMS.forEach(v => newHistory.push({ type: 'output', text: `⬡ ${v.name.padEnd(24)} ${v.ip.padEnd(16)} ${v.status}` }));
+                } else if (cmd === 'cron') {
+                    CRON_JOBS.forEach(j => newHistory.push({ type: 'output', text: `◎ ${j.name.padEnd(28)} ${j.schedule.padEnd(12)} ${j.status}` }));
+                } else if (cmd === 'status') {
+                    newHistory.push({ type: 'output', text: 'Hermes: v0.17.0 | Agents: 8 | OpenClaws: 7 | VMs: 10 | Cron: 11' });
+                    newHistory.push({ type: 'output', text: 'Reload: Connected (Pro) | Dograh: Running | Facebook: Token Saved' });
+                } else if (cmd === 'clear') {
+                    setHistory([]);
+                    setCmd('');
+                    return;
+                } else if (cmd.startsWith('hermes ')) {
+                    newHistory.push({ type: 'output', text: `[hermes] ${cmd.slice(7)}...` });
+                } else {
+                    newHistory.push({ type: 'error', text: `bash: ${cmd.split(' ')[0]}: command not found` });
+                }
+                setHistory(newHistory);
+                setCmd('');
+            };
+
+            return (
+                <div>
+                    <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700, marginBottom: 20 }}>Terminal</h2>
+                    <div className="terminal" style={{ minHeight: 500 }}>
+                        {history.map((line, i) => (
+                            <div key={i} className="terminal-line">
+                                {line.type === 'prompt' && <span className="terminal-prompt">{line.text}</span>}
+                                {line.type === 'output' && <span className="terminal-output">{line.text}</span>}
+                                {line.type === 'error' && <span className="terminal-error">{line.text}</span>}
+                            </div>
+                        ))}
+                        <form onSubmit={handleCommand} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
+                            <span className="terminal-prompt">$</span>
+                            <input
+                                value={cmd}
+                                onChange={e => setCmd(e.target.value)}
+                                style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: 'var(--font-size-base)', outline: 'none' }}
+                                placeholder="Enter command..."
+                                autoFocus
+                            />
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── CRON ────────────────────────────────────────────────────
+        function Cron() {
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                        <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700 }}>Cron Job Schedule</h2>
+                        <button className="btn btn-primary">+ New Job</button>
+                    </div>
+                    <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                        <table className="cron-table">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Name</th>
+                                    <th>Schedule</th>
+                                    <th>Next Run</th>
+                                    <th>Delivery</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {CRON_JOBS.map(job => (
+                                    <tr key={job.id}>
+                                        <td><StatusDot status={job.status === 'ok' ? 'online' : 'error'} /></td>
+                                        <td style={{ fontWeight: 500 }}>{job.name}</td>
+                                        <td style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>{job.schedule}</td>
+                                        <td style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>{job.next}</td>
+                                        <td style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{job.delivery}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── CONTENT PIPELINE ────────────────────────────────────────
+        function Content() {
+            return (
+                <div>
+                    <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700, marginBottom: 20 }}>Content Pipeline</h2>
+                    <div className="grid grid-2">
+                        <div className="card">
+                            <div className="card-title" style={{ marginBottom: 16 }}>Auto-Posting Pipeline</div>
+                            <div className="content-pipeline">
+                                <div className="pipeline-step">
+                                    <div style={{ width: 32, height: 32, borderRadius: 6, background: 'var(--accent-purple)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>H</div>
+                                    <span>Higgsfield</span>
+                                </div>
+                                <span className="pipeline-arrow">→</span>
+                                <div className="pipeline-step">
+                                    <div style={{ width: 32, height: 32, borderRadius: 6, background: 'var(--accent-orange)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>F</div>
+                                    <span>Freepik</span>
+                                </div>
+                                <span className="pipeline-arrow">→</span>
+                                <div className="pipeline-step">
+                                    <div style={{ width: 32, height: 32, borderRadius: 6, background: 'var(--accent-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>FB</div>
+                                    <span>Facebook</span>
+                                </div>
+                                <span className="pipeline-arrow">→</span>
+                                <div className="pipeline-step">
+                                    <div style={{ width: 32, height: 32, borderRadius: 6, background: 'var(--accent-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>IG</div>
+                                    <span>Instagram</span>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                                    <span style={{ color: 'var(--text-secondary)' }}>Higgsfield Credits</span>
+                                    <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-green)' }}>1000</span>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                                    <span style={{ color: 'var(--text-secondary)' }}>Freepik API</span>
+                                    <span style={{ color: 'var(--accent-green)' }}>Connected</span>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                                    <span style={{ color: 'var(--text-secondary)' }}>Facebook Token</span>
+                                    <span style={{ color: 'var(--accent-green)' }}>Saved</span>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                                    <span style={{ color: 'var(--text-secondary)' }}>Instagram</span>
+                                    <span style={{ color: 'var(--accent-green)' }}>Connected</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="card">
+                            <div className="card-title" style={{ marginBottom: 16 }}>Google Ads</div>
+                            <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)' }}>
+                                <div style={{ fontSize: 32, marginBottom: 8 }}>⚠</div>
+                                <div style={{ fontSize: 14 }}>Google Ads OAuth2 credentials needed</div>
+                                <button className="btn btn-primary" style={{ marginTop: 12 }}>Connect Google Ads</button>
+                            </div>
+                        </div>
+                        <div className="card" style={{ gridColumn: '1 / -1' }}>
+                            <div className="card-title" style={{ marginBottom: 16 }}>Data-Driven Content Schedule</div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8 }}>
+                                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+                                    <div key={day} style={{ textAlign: 'center' }}>
+                                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 8 }}>{day}</div>
+                                        <div style={{ background: 'var(--bg-tertiary)', borderRadius: 6, padding: 8, fontSize: 12 }}>
+                                            <div>FB: 9am, 2pm, 7pm</div>
+                                            <div>IG: 10am (M/W/F)</div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── RELOAD ──────────────────────────────────────────────────
+        function ReloadPanel() {
+            return (
+                <div>
+                    <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700, marginBottom: 20 }}>Reload Integration</h2>
+                    <div className="grid grid-2">
+                        <div className="card">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+                                <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--accent-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 700, color: '#000' }}>R</div>
+                                <div>
+                                    <div className="card-title">Reload</div>
+                                    <div style={{ color: 'var(--accent-green)', fontSize: 14 }}>Connected · Pro Plan</div>
+                                </div>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                {RELOAD_STATUS.features.map((f, i) => (
+                                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+                                        <span style={{ color: 'var(--accent-green)' }}>✓</span> {f}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="card">
+                            <div className="card-title" style={{ marginBottom: 16 }}>Connected Agents</div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                {AGENTS.slice(0, 5).map(agent => (
+                                    <div key={agent.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 8, background: 'var(--bg-tertiary)', borderRadius: 6 }}>
+                                        <div style={{ width: 32, height: 32, borderRadius: 6, background: agent.color + '20', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: agent.color }}>{agent.icon}</div>
+                                        <div>
+                                            <div style={{ fontWeight: 500 }}>{agent.name}</div>
+                                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{agent.role}</div>
+                                        </div>
+                                        <StatusDot status="online" />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── MEMORY (OBSIDIAN) ───────────────────────────────────────
+        function Memory() {
+            return (
+                <div>
+                    <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700, marginBottom: 20 }}>Obsidian Vault — Ghost</h2>
+                    <div className="grid grid-2">
+                        {[
+                            { name: 'StudEx Meat', icon: '🥩', notes: 24, lastEdit: '2h ago' },
+                            { name: 'CashClaw SaaS', icon: '💰', notes: 18, lastEdit: '1d ago' },
+                            { name: 'Global Markets', icon: '📈', notes: 12, lastEdit: '3h ago' },
+                            { name: 'SafeSight/LAISA', icon: '👁', notes: 8, lastEdit: '5d ago' },
+                            { name: 'Robusca Chief of Staff', icon: '♛', notes: 45, lastEdit: '30m ago' },
+                            { name: 'Founder Notes', icon: '📝', notes: 32, lastEdit: '1d ago' },
+                        ].map((folder, i) => (
+                            <div key={i} className="card" style={{ cursor: 'pointer' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                    <div style={{ fontSize: 24 }}>{folder.icon}</div>
+                                    <div>
+                                        <div style={{ fontWeight: 600 }}>{folder.name}</div>
+                                        <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{folder.notes} notes · {folder.lastEdit}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── AGENT MODAL ─────────────────────────────────────────────
+        function AgentModal({ agent, onClose }) {
+            const [messages, setMessages] = useState([
+                { role: 'assistant', text: `Hello, I'm ${agent.name}. ${agent.desc}. How can I help?` },
+            ]);
+            const [input, setInput] = useState('');
+
+            const sendMessage = (e) => {
+                e.preventDefault();
+                if (!input.trim()) return;
+                const newMessages = [...messages, { role: 'user', text: input }];
+                setMessages(newMessages);
+                setInput('');
+                setTimeout(() => {
+                    setMessages([...newMessages, { role: 'assistant', text: `[${agent.name}] Processing: "${input}"... This is a simulated response. Connect to Claude Code for real responses.` }]);
+                }, 1000);
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 600 }}>
+                        <div className="modal-header">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                <div className="agent-avatar" style={{ background: agent.color + '20', color: agent.color, border: `2px solid ${agent.color}`, width: 40, height: 40, fontSize: 16 }}>{agent.icon}</div>
+                                <div>
+                                    <div className="modal-title">{agent.name}</div>
+                                    <div style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{agent.role}</div>
+                                </div>
+                            </div>
+                            <button className="modal-close" onClick={onClose}>✕</button>
+                        </div>
+                        <div style={{ marginBottom: 16, padding: 12, background: 'var(--bg-tertiary)', borderRadius: 8, fontSize: 14 }}>
+                            <div><strong>Model:</strong> {agent.model} · {agent.provider}</div>
+                            <div style={{ marginTop: 4 }}>{agent.desc}</div>
+                        </div>
+                        <div className="chat-panel">
+                            <div className="chat-messages">
+                                {messages.map((msg, i) => (
+                                    <div key={i} className={`chat-message ${msg.role}`}>
+                                        <div className="chat-bubble">{msg.text}</div>
+                                    </div>
+                                ))}
+                            </div>
+                            <form onSubmit={sendMessage} className="chat-input-area">
+                                <input className="chat-input" value={input} onChange={e => setInput(e.target.value)} placeholder={`Message ${agent.name}...`} />
+                                <button type="submit" className="btn btn-primary">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ─── NAS DRIVES ──────────────────────────────────────────────
+        function NASDrives() {
+            const [drives, setDrives] = useState([
+                { id: 'lacie-1', name: 'LaCie SD Drive', ip: '192.168.1.100', protocol: 'SMB', status: 'mounted', capacity: '4TB', used: '1.2TB', free: '2.8TB', mount: '/mnt/lacie-sd' },
+                { id: 'nas-1', name: 'NAS Backup', ip: '192.168.1.101', protocol: 'NFS', status: 'online', capacity: '8TB', used: '3.5TB', free: '4.5TB', mount: '/mnt/nas-backup' },
+                { id: 'nas-2', name: 'NAS Media', ip: '192.168.1.102', protocol: 'SMB', status: 'offline', capacity: '16TB', used: '0TB', free: '16TB', mount: '/mnt/nas-media' },
+            ]);
+
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                        <div>
+                            <h2 style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 700 }}>NAS Drives</h2>
+                            <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>LaCie SD + Network Attached Storage</p>
+                        </div>
+                        <button className="btn btn-primary">+ Scan Network</button>
+                    </div>
+                    <div className="grid grid-3">
+                        {drives.map(drive => (
+                            <div key={drive.id} className="card">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                    <div>
+                                        <div style={{ fontSize: 'var(--font-size-xl)', fontWeight: 700 }}>{drive.name}</div>
+                                        <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{drive.ip} · {drive.protocol}</div>
+                                    </div>
+                                    <StatusDot status={drive.status === 'mounted' ? 'online' : drive.status === 'online' ? 'online' : 'offline'} />
+                                </div>
+                                <div style={{ marginTop: 16 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 8 }}>
+                                        <span style={{ color: 'var(--text-secondary)' }}>{drive.used} / {drive.capacity}</span>
+                                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>{drive.free} free</span>
+                                    </div>
+                                    <ProgressBar value={parseFloat(drive.used) / parseFloat(drive.capacity) * 100} color="var(--accent-teal)" />
+                                </div>
+                                <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+                                    <button className="btn btn-sm" style={{ flex: 1 }}>Browse</button>
+                                    <button className="btn btn-sm" style={{ flex: 1 }}>Mount</button>
+                                    <button className="btn btn-sm" style={{ flex: 1 }}>Files</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="card" style={{ marginTop: 16 }}>
+                        <div className="card-title" style={{ marginBottom: 12 }}>Recent Files</div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {[
+                                { name: 'StudEx_Meat_Q4_2026.xlsx', drive: 'LaCie SD Drive', size: '2.4 MB', modified: '1h ago' },
+                                { name: 'brand-assets.zip', drive: 'NAS Backup', size: '156 MB', modified: '3h ago' },
+                                { name: 'client-contracts/', drive: 'NAS Backup', size: '—', modified: '1d ago' },
+                            ].map((file, i) => (
+                                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 8, background: 'var(--bg-tertiary)', borderRadius: 6 }}>
+                                    <span style={{ fontSize: 18 }}>{file.name.endsWith('/') ? '📁' : '📄'}</span>
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ fontWeight: 500 }}>{file.name}</div>
+                                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{file.drive}</div>
+                                    </div>
+                                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{file.size}</span>
+                                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{file.modified}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // APP
+        // ═══════════════════════════════════════════════════════════════
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('overview');
+            const [selectedAgent, setSelectedAgent] = useState(null);
+            const [selectedVM, setSelectedVM] = useState(null);
+
+            const renderContent = () => {
+                switch (activeTab) {
+                    case 'overview': return <Overview setActiveTab={setActiveTab} />;
+                    case 'agents': return <Agents onSelectAgent={setSelectedAgent} />;
+                    case 'openclaws': return <OpenClawFleet />;
+                    case 'swarm': return <Swarm onSelectAgent={setSelectedAgent} />;
+                    case 'tasks': return <Tasks />;
+                    case 'vms': return <VMs onSelectVM={setSelectedVM} />;
+                    case 'terminal': return <Terminal />;
+                    case 'cron': return <Cron />;
+                    case 'content': return <Content />;
+                    case 'reload': return <ReloadPanel />;
+                    case 'memory': return <Memory />;
+                    case 'nas': return <NASDrives />;
+                    default: return <Overview setActiveTab={setActiveTab} />;
+                }
+            };
+
+            return (
+                <div style={{ display: 'flex', height: '100vh' }}>
+                    <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+                    <div className="main">
+                        <div className="topbar">
+                            <div className="topbar-title">
+                                {activeTab === 'vms' ? 'Agentes Nest Cloud VM' : activeTab === 'nas' ? 'NAS Drives — LaCie + Network Storage' : activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
+                            </div>
+                            <div className="topbar-actions">
+                                <span style={{ color: 'var(--accent-green)', fontSize: 14 }}>● All Systems Operational</span>
+                            </div>
+                        </div>
+                        <div className="content">
+                            {renderContent()}
+                        </div>
+                    </div>
+                    {selectedAgent && <AgentModal agent={selectedAgent} onClose={() => setSelectedAgent(null)} />}
+                    {selectedVM && <VMDetail vm={selectedVM} onClose={() => setSelectedVM(null)} />}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
